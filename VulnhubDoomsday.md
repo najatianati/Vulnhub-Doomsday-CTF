@@ -18,9 +18,11 @@ Each evidence item below follows the order of the pictures in the supplied pract
 ### Evidence 01
 
 <div align="center">
-**Figure 1.1: Finding the Doomsday CTF virtual machine**
 
 ![Figure 1.1 — Finding the Doomsday CTF virtual machine](VulnhubDoomsday-evidence/figure-01.png)
+
+**Figure 1.1: Finding the Doomsday CTF virtual machine**
+
 </div>
 
 **Action performed:**
@@ -38,9 +40,10 @@ Observation and significance: The screenshot shows the Doomsday: 1 virtual machi
 ### Evidence 02
 
 <div align="center">
-**Figure 1.2: Starting the Doomsday ZIP download**
 
 ![Figure 1.2 — Starting the Doomsday ZIP download](VulnhubDoomsday-evidence/figure-02.png)
+
+**Figure 1.2: Starting the Doomsday ZIP download**
 </div>
 
 **Action performed:**
@@ -58,9 +61,11 @@ Observation and significance: The browser download panel shows Doomsday.zip down
 ### Evidence 03
 
 <div align="center">
-**Figure 1.3: Confirming the Doomsday ZIP download is complete**
 
 ![Figure 1.3 — Confirming the Doomsday ZIP download is complete](VulnhubDoomsday-evidence/figure-03.png)
+
+**Figure 1.3: Confirming the Doomsday ZIP download is complete**
+
 </div>
 
 **Action performed:**
@@ -78,9 +83,11 @@ Observation and significance: The browser download panel shows Doomsday.zip mark
 ### Evidence 04
 
 <div align="center">
-**Figure 1.4: Locating the downloaded Doomsday archive**
 
 ![Figure 1.4 — Locating the downloaded Doomsday archive](VulnhubDoomsday-evidence/figure-04.png)
+
+**Figure 1.4: Locating the downloaded Doomsday archive**
+
 </div>
 
 **Action performed:**
@@ -98,9 +105,11 @@ Observation and significance: File Explorer shows the downloaded Doomsday compre
 ### Evidence 05
 
 <div align="center">
-**Figure 1.5: Selecting the extraction destination**
 
 ![Figure 1.5 — Selecting the extraction destination](VulnhubDoomsday-evidence/figure-05.png)
+
+**Figure 1.5: Selecting the extraction destination**
+
 </div>
 
 **Action performed:**
@@ -118,9 +127,11 @@ Observation and significance: The Windows extraction dialog displays the destina
 ### Evidence 06
 
 <div align="center">
-**Figure 1.6: Monitoring the extraction process**
 
 ![Figure 1.6 — Monitoring the extraction process](VulnhubDoomsday-evidence/figure-06.png)
+
+**Figure 1.6: Monitoring the extraction process**
+
 </div>
 
 **Action performed:**
@@ -138,9 +149,11 @@ Observation and significance: The extraction progress window shows files being c
 ### Evidence 07
 
 <div align="center">
-**Figure 1.7: Checking the extracted Doomsday files**
 
 ![Figure 1.7 — Checking the extracted Doomsday files](VulnhubDoomsday-evidence/figure-07.png)
+
+**Figure 1.7: Checking the extracted Doomsday files**
+
 </div>
 
 **Action performed:**
@@ -158,9 +171,11 @@ Observation and significance: The extracted folder contains the Doomsday CTF Doo
 ### Evidence 08
 
 <div align="center">
-**Figure 1.8: Reviewing the virtual machines in VirtualBox Manager**
 
 ![Figure 1.8 — Reviewing the virtual machines in VirtualBox Manager](VulnhubDoomsday-evidence/figure-08.png)
+
+**Figure 1.8: Reviewing the virtual machines in VirtualBox Manager**
+
 </div>
 
 **Action performed:**
@@ -178,9 +193,11 @@ Observation and significance: VirtualBox Manager is open and displays the availa
 ### Evidence 09
 
 <div align="center">
-**Figure 1.9: Selecting the Doomsday appliance for import**
 
 ![Figure 1.9 — Selecting the Doomsday appliance for import](VulnhubDoomsday-evidence/figure-09.png)
+
+**Figure 1.9: Selecting the Doomsday appliance for import**
+
 </div>
 
 **Action performed:**
@@ -198,9 +215,11 @@ Observation and significance: The Import Virtual Appliance wizard is open and a 
 ### Evidence 10
 
 <div align="center">
-**Figure 1.10: Reviewing the appliance import settings**
 
 ![Figure 1.10 — Reviewing the appliance import settings](VulnhubDoomsday-evidence/figure-10.png)
+
+**Figure 1.10: Reviewing the appliance import settings**
+
 </div>
 
 **Action performed:**
@@ -218,9 +237,11 @@ Observation and significance: The appliance settings screen displays the virtual
 ### Evidence 11
 
 <div align="center">
-**Figure 1.11: Confirming the Doomsday Server appliance entry**
 
 ![Figure 1.11 — Confirming the Doomsday Server appliance entry](VulnhubDoomsday-evidence/figure-11.png)
+
+**Figure 1.11: Confirming the Doomsday Server appliance entry**
+
 </div>
 
 **Action performed:**
@@ -238,9 +259,11 @@ Observation and significance: VirtualBox Manager displays the Doomsday CTF Dooms
 ### Evidence 12
 
 <div align="center">
+  
+![Figure 1.12 — Selecting the Doomsday Control Server appliance](VulnhubDoomsday-evidence/figure-12.png)
+
 **Figure 1.12: Selecting the Doomsday Control Server appliance**
 
-![Figure 1.12 — Selecting the Doomsday Control Server appliance](VulnhubDoomsday-evidence/figure-12.png)
 </div>
 
 **Action performed:**
@@ -258,9 +281,11 @@ Observation and significance: The Import Virtual Appliance wizard shows the Doom
 ### Evidence 13
 
 <div align="center">
-**Figure 1.13: Reviewing the Control Server appliance settings**
 
 ![Figure 1.13 — Reviewing the Control Server appliance settings](VulnhubDoomsday-evidence/figure-13.png)
+
+**Figure 1.13: Reviewing the Control Server appliance settings**
+
 </div>
 
 **Action performed:**
@@ -278,9 +303,11 @@ Observation and significance: The import settings identify the Doomsday CTF Cont
 ### Evidence 14
 
 <div align="center">
-**Figure 1.14: Confirming the Control Server appliance entry**
 
 ![Figure 1.14 — Confirming the Control Server appliance entry](VulnhubDoomsday-evidence/figure-14.png)
+
+**Figure 1.14: Confirming the Control Server appliance entry**
+
 </div>
 
 **Action performed:**
@@ -301,9 +328,11 @@ Observation and significance: VirtualBox Manager displays the Doomsday CTF Contr
 ### Evidence 15
 
 <div align="center">
-**Figure 1.15: Checking Kali Linux network interface information**
 
 ![Figure 1.15 — Checking Kali Linux network interface information](VulnhubDoomsday-evidence/figure-15.jpg)
+
+**Figure 1.15: Checking Kali Linux network interface information**
+
 </div>
 
 **Action performed:**
@@ -321,9 +350,11 @@ Observation and significance: The terminal displays network interface informatio
 ### Evidence 16
 
 <div align="center">
-**Figure 1.16: Confirming the Kali eth1 address**
 
 ![Figure 1.16 — Confirming the Kali eth1 address](VulnhubDoomsday-evidence/figure-16.jpg)
+
+**Figure 1.16: Confirming the Kali eth1 address**
+
 </div>
 
 **Action performed:**
@@ -341,9 +372,11 @@ Observation and significance: The command output shows eth1 configured with the 
 ### Evidence 17
 
 <div align="center">
-**Figure 1.17: Checking the route to the lab subnet**
 
 ![Figure 1.17 — Checking the route to the lab subnet](VulnhubDoomsday-evidence/figure-17.jpg)
+
+**Figure 1.17: Checking the route to the lab subnet**
+
 </div>
 
 **Action performed:**
@@ -361,9 +394,11 @@ Observation and significance: The routing table shows the 192.168.56.0/24 networ
 ### Evidence 18
 
 <div align="center">
-**Figure 1.18: Testing connectivity to the Doomsday Server**
 
 ![Figure 1.18 — Testing connectivity to the Doomsday Server](VulnhubDoomsday-evidence/figure-18.png)
+
+**Figure 1.18: Testing connectivity to the Doomsday Server**
+
 </div>
 
 **Action performed:**
@@ -381,9 +416,11 @@ Observation and significance: The ping output shows replies from 192.168.56.105.
 ### Evidence 19
 
 <div align="center">
-**Figure 1.19: Checking ARP resolution for the Doomsday Server**
 
 ![Figure 1.19 — Checking ARP resolution for the Doomsday Server](VulnhubDoomsday-evidence/figure-19.jpg)
+
+**Figure 1.19: Checking ARP resolution for the Doomsday Server**
+
 </div>
 
 **Action performed:**
@@ -401,9 +438,11 @@ Observation and significance: The arping output shows replies associated with 19
 ### Evidence 20
 
 <div align="center">
-**Figure 1.20: Testing connectivity to the Control Server**
 
 ![Figure 1.20 — Testing connectivity to the Control Server](VulnhubDoomsday-evidence/figure-20.jpg)
+
+**Figure 1.20: Testing connectivity to the Control Server**
+
 </div>
 
 **Action performed:**
@@ -421,9 +460,11 @@ Observation and significance: The ping command targets 192.168.56.107. The scree
 ### Evidence 21
 
 <div align="center">
-**Figure 1.21: Checking ARP resolution for the Control Server**
 
 ![Figure 1.21 — Checking ARP resolution for the Control Server](VulnhubDoomsday-evidence/figure-21.jpg)
+
+**Figure 1.21: Checking ARP resolution for the Control Server**
+
 </div>
 
 **Action performed:**
@@ -444,9 +485,11 @@ Observation and significance: The arping output shows replies for 192.168.56.107
 ### Evidence 22
 
 <div align="center">
-**Figure 1.22: Scanning the Doomsday Server for open services**
 
 ![Figure 1.22 — Scanning the Doomsday Server for open services](VulnhubDoomsday-evidence/figure-22.png)
+
+**Figure 1.22: Scanning the Doomsday Server for open services**
+
 </div>
 
 **Action performed:**
@@ -464,9 +507,11 @@ Observation and significance: The Nmap output records service and port enumerati
 ### Evidence 23
 
 <div align="center">
-**Figure 1.23: Performing an initial scan against the Control Server**
 
 ![Figure 1.23 — Performing an initial scan against the Control Server](VulnhubDoomsday-evidence/figure-23.png)
+
+**Figure 1.23: Performing an initial scan against the Control Server**
+
 </div>
 
 **Action performed:**
@@ -484,9 +529,11 @@ Observation and significance: The Nmap output records a scan of 192.168.56.107. 
 ### Evidence 24
 
 <div align="center">
-**Figure 1.24: Checking selected ports on the Control Server**
 
 ![Figure 1.24 — Checking selected ports on the Control Server](VulnhubDoomsday-evidence/figure-24.png)
+
+**Figure 1.24: Checking selected ports on the Control Server**
+
 </div>
 
 **Action performed:**
@@ -504,9 +551,11 @@ Observation and significance: The scan lists selected ports on 192.168.56.107 an
 ### Evidence 25
 
 <div align="center">
-**Figure 1.25: Expanding the Control Server port checks**
 
 ![Figure 1.25 — Expanding the Control Server port checks](VulnhubDoomsday-evidence/figure-25.jpg)
+
+**Figure 1.25: Expanding the Control Server port checks**
+
 </div>
 
 **Action performed:**
@@ -527,9 +576,11 @@ Observation and significance: The screenshot shows another Nmap scan using a wid
 ### Evidence 26
 
 <div align="center">
-**Figure 1.26: Inspecting the Doomsday Server web page with curl**
 
 ![Figure 1.26 — Inspecting the Doomsday Server web page with curl](VulnhubDoomsday-evidence/figure-26.png)
+
+**Figure 1.26: Inspecting the Doomsday Server web page with curl**
+
 </div>
 
 **Action performed:**
@@ -547,9 +598,11 @@ Observation and significance: The curl output displays the HTTP response and par
 ### Evidence 27
 
 <div align="center">
-**Figure 1.27: Reviewing the returned web page source**
 
 ![Figure 1.27 — Reviewing the returned web page source](VulnhubDoomsday-evidence/figure-27.jpg)
+
+**Figure 1.27: Reviewing the returned web page source**
+
 </div>
 
 **Action performed:**
@@ -567,9 +620,11 @@ Observation and significance: The terminal shows additional HTML and CSS returne
 ### Evidence 28
 
 <div align="center">
-**Figure 1.28: Inspecting the countdown page implementation**
 
 ![Figure 1.28 — Inspecting the countdown page implementation](VulnhubDoomsday-evidence/figure-28.png)
+
+**Figure 1.28: Inspecting the countdown page implementation**
+
 </div>
 
 **Action performed:**
@@ -587,9 +642,11 @@ Observation and significance: The displayed source includes page styling and cou
 ### Evidence 29
 
 <div align="center">
-**Figure 1.29: Reviewing the page title and countdown script reference**
 
 ![Figure 1.29 — Reviewing the page title and countdown script reference](VulnhubDoomsday-evidence/figure-29.jpg)
+
+**Figure 1.29: Reviewing the page title and countdown script reference**
+
 </div>
 
 **Action performed:**
@@ -607,9 +664,11 @@ Observation and significance: The source output shows the page title and a refer
 ### Evidence 30
 
 <div align="center">
-**Figure 1.30: Extracting the countdown value from the response**
 
 ![Figure 1.30 — Extracting the countdown value from the response](VulnhubDoomsday-evidence/figure-30.jpg)
+
+**Figure 1.30: Extracting the countdown value from the response**
+
 </div>
 
 **Action performed:**
@@ -627,9 +686,11 @@ Observation and significance: The terminal command filters the web response for 
 ### Evidence 31
 
 <div align="center">
-**Figure 1.31: Viewing the Doomsday page in a browser**
 
 ![Figure 1.31 — Viewing the Doomsday page in a browser](VulnhubDoomsday-evidence/figure-31.png)
+
+**Figure 1.31: Viewing the Doomsday page in a browser**
+
 </div>
 
 **Action performed:**
@@ -647,9 +708,11 @@ Observation and significance: The browser displays the Doomsday page with the me
 ### Evidence 32
 
 <div align="center">
-**Figure 1.32: Repeating the countdown-value check**
 
 ![Figure 1.32 — Repeating the countdown-value check](VulnhubDoomsday-evidence/figure-32.jpg)
+
+**Figure 1.32: Repeating the countdown-value check**
+
 </div>
 
 **Action performed:**
@@ -670,9 +733,11 @@ Observation and significance: The loop runs repeated curl requests and extracts 
 ### Evidence 33
 
 <div align="center">
-**Figure 1.33: Running Gobuster with a medium directory wordlist**
 
 ![Figure 1.33 — Running Gobuster with a medium directory wordlist](VulnhubDoomsday-evidence/figure-33.png)
+
+**Figure 1.33: Running Gobuster with a medium directory wordlist**
+
 </div>
 
 **Action performed:**
@@ -690,9 +755,11 @@ Observation and significance: Gobuster begins directory enumeration against the 
 ### Evidence 34
 
 <div align="center">
-**Figure 1.34: Running Gobuster with the common wordlist**
 
 ![Figure 1.34 — Running Gobuster with the common wordlist](VulnhubDoomsday-evidence/figure-34.png)
+
+**Figure 1.34: Running Gobuster with the common wordlist**
+
 </div>
 
 **Action performed:**
@@ -710,9 +777,11 @@ Observation and significance: The second Gobuster run uses the common directory 
 ### Evidence 35
 
 <div align="center">
-**Figure 1.35: Enumerating PHP-related paths**
 
 ![Figure 1.35 — Enumerating PHP-related paths](VulnhubDoomsday-evidence/figure-35.png)
+
+**Figure 1.35: Enumerating PHP-related paths**
+
 </div>
 
 **Action performed:**
@@ -730,9 +799,11 @@ Observation and significance: Gobuster is run with PHP extensions enabled. The o
 ### Evidence 36
 
 <div align="center">
-**Figure 1.36: Listing available SecLists discovery wordlists**
 
 ![Figure 1.36 — Listing available SecLists discovery wordlists](VulnhubDoomsday-evidence/figure-36.png)
+
+**Figure 1.36: Listing available SecLists discovery wordlists**
+
 </div>
 
 **Action performed:**
@@ -750,9 +821,11 @@ Observation and significance: The terminal lists wordlists available under the S
 ### Evidence 37
 
 <div align="center">
-**Figure 1.37: Reviewing additional available wordlists**
 
 ![Figure 1.37 — Reviewing additional available wordlists](VulnhubDoomsday-evidence/figure-37.jpg)
+
+**Figure 1.37: Reviewing additional available wordlists**
+
 </div>
 
 **Action performed:**
@@ -770,9 +843,11 @@ Observation and significance: The screenshot shows more wordlist filenames, incl
 ### Evidence 38
 
 <div align="center">
-**Figure 1.38: Inspecting the resources directory**
 
 ![Figure 1.38 — Inspecting the resources directory](VulnhubDoomsday-evidence/figure-38.png)
+
+**Figure 1.38: Inspecting the resources directory**
+
 </div>
 
 **Action performed:**
@@ -790,9 +865,11 @@ Observation and significance: The curl output displays an index of the server's 
 ### Evidence 39
 
 <div align="center">
-**Figure 1.39: Filtering resource links from the directory listing**
 
 ![Figure 1.39 — Filtering resource links from the directory listing](VulnhubDoomsday-evidence/figure-39.png)
+
+**Figure 1.39: Filtering resource links from the directory listing**
+
 </div>
 
 **Action performed:**
@@ -813,9 +890,12 @@ Observation and significance: The command extracts link references from the reso
 ### Evidence 40
 
 <div align="center">
-**Figure 1.40: Inspecting the login page response**
+
 
 ![Figure 1.40 — Inspecting the login page response](VulnhubDoomsday-evidence/figure-40.png)
+
+**Figure 1.40: Inspecting the login page response**
+
 </div>
 
 **Action performed:**
@@ -833,9 +913,11 @@ Observation and significance: The curl output shows the HTTP response and HTML f
 ### Evidence 41
 
 <div align="center">
-**Figure 1.41: Reviewing the login form HTML**
 
 ![Figure 1.41 — Reviewing the login form HTML](VulnhubDoomsday-evidence/figure-41.png)
+
+**Figure 1.41: Reviewing the login form HTML**
+
 </div>
 
 **Action performed:**
@@ -853,9 +935,11 @@ Observation and significance: The terminal displays the login page source, inclu
 ### Evidence 42
 
 <div align="center">
-**Figure 1.42: Checking the saved HTTP cookie**
 
 ![Figure 1.42 — Checking the saved HTTP cookie](VulnhubDoomsday-evidence/figure-42.png)
+
+**Figure 1.42: Checking the saved HTTP cookie**
+
 </div>
 
 **Action performed:**
@@ -873,9 +957,11 @@ Observation and significance: The cookies.txt file displays a PHP session cookie
 ### Evidence 43
 
 <div align="center">
-**Figure 1.43: Connecting to the POP3 service**
 
 ![Figure 1.43 — Connecting to the POP3 service](VulnhubDoomsday-evidence/figure-43.png)
+
+**Figure 1.43: Connecting to the POP3 service**
+
 </div>
 
 **Action performed:**
@@ -893,9 +979,11 @@ Observation and significance: Netcat connects to port 110 and displays the POP3 
 ### Evidence 44
 
 <div align="center">
-**Figure 1.44: Connecting to the service on port 30109**
 
 ![Figure 1.44 — Connecting to the service on port 30109](VulnhubDoomsday-evidence/figure-44.png)
+
+**Figure 1.44: Connecting to the service on port 30109**
+
 </div>
 
 **Action performed:**
@@ -913,9 +1001,11 @@ Observation and significance: Netcat connects to TCP port 30109 and returns the 
 ### Evidence 45
 
 <div align="center">
-**Figure 1.45: Inspecting the port 30109 response in hexadecimal**
 
 ![Figure 1.45 — Inspecting the port 30109 response in hexadecimal](VulnhubDoomsday-evidence/figure-45.png)
+
+**Figure 1.45: Inspecting the port 30109 response in hexadecimal**
+
 </div>
 
 **Action performed:**
@@ -933,9 +1023,11 @@ Observation and significance: The response is examined with xxd so that the raw 
 ### Evidence 46
 
 <div align="center">
-**Figure 1.46: Repeating the raw service-response inspection**
 
 ![Figure 1.46 — Repeating the raw service-response inspection](VulnhubDoomsday-evidence/figure-46.png)
+
+**Figure 1.46: Repeating the raw service-response inspection**
+
 </div>
 
 **Action performed:**
@@ -956,9 +1048,11 @@ Observation and significance: The terminal records another inspection of the ser
 ### Evidence 47
 
 <div align="center">
-**Figure 1.47: Testing the login form with sqlmap**
 
 ![Figure 1.47 — Testing the login form with sqlmap](VulnhubDoomsday-evidence/figure-47.png)
+
+**Figure 1.47: Testing the login form with sqlmap**
+
 </div>
 
 **Action performed:**
@@ -976,9 +1070,11 @@ Observation and significance: Sqlmap is run against the login endpoint with POST
 ### Evidence 48
 
 <div align="center">
-**Figure 1.48: Reviewing the sqlmap test result**
 
 ![Figure 1.48 — Reviewing the sqlmap test result](VulnhubDoomsday-evidence/figure-48.png)
+
+**Figure 1.48: Reviewing the sqlmap test result**
+
 </div>
 
 **Action performed:**
@@ -996,9 +1092,11 @@ Observation and significance: The remaining sqlmap output records warnings and t
 ### Evidence 49
 
 <div align="center">
-**Figure 1.49: Requesting the CTF flag page**
 
 ![Figure 1.49 — Requesting the CTF flag page](VulnhubDoomsday-evidence/figure-49.png)
+
+**Figure 1.49: Requesting the CTF flag page**
+
 </div>
 
 **Action performed:**
@@ -1016,9 +1114,11 @@ Observation and significance: The curl request to /flag.php returns the message 
 ### Evidence 50
 
 <div align="center">
-**Figure 1.50: Displaying the flag-page response with control characters**
 
 ![Figure 1.50 — Displaying the flag-page response with control characters](VulnhubDoomsday-evidence/figure-50.png)
+
+**Figure 1.50: Displaying the flag-page response with control characters**
+
 </div>
 
 **Action performed:**
@@ -1039,9 +1139,11 @@ Observation and significance: The response is displayed with cat -A. The output 
 ### Evidence 51
 
 <div align="center">
-**Figure 1.51: Capturing ARP traffic for the Control Server**
 
 ![Figure 1.51 — Capturing ARP traffic for the Control Server](VulnhubDoomsday-evidence/figure-51.jpg)
+
+**Figure 1.51: Capturing ARP traffic for the Control Server**
+
 </div>
 
 **Action performed:**
@@ -1059,9 +1161,11 @@ Observation and significance: Tcpdump listens on eth1 for ARP traffic involving 
 ### Evidence 52
 
 <div align="center">
-**Figure 1.52: Repeating the ARP reachability test**
 
 ![Figure 1.52 — Repeating the ARP reachability test](VulnhubDoomsday-evidence/figure-52.jpg)
+
+**Figure 1.52: Repeating the ARP reachability test**
+
 </div>
 
 **Action performed:**
@@ -1079,9 +1183,11 @@ Observation and significance: Arping sends requests to 192.168.56.107 and receiv
 ### Evidence 53
 
 <div align="center">
-**Figure 1.53: Checking the saved packet-capture files**
 
 ![Figure 1.53 — Checking the saved packet-capture files](VulnhubDoomsday-evidence/figure-53.jpg)
+
+**Figure 1.53: Checking the saved packet-capture files**
+
 </div>
 
 **Action performed:**
@@ -1099,9 +1205,11 @@ Observation and significance: The ls output lists packet-capture files and their
 ### Evidence 54
 
 <div align="center">
-**Figure 1.54: Listing registered VirtualBox virtual machines**
 
 ![Figure 1.54 — Listing registered VirtualBox virtual machines](VulnhubDoomsday-evidence/figure-54.jpg)
+
+**Figure 1.54: Listing registered VirtualBox virtual machines**
+
 </div>
 
 **Action performed:**
@@ -1119,9 +1227,11 @@ Observation and significance: VBoxManage list vms displays the registered virtua
 ### Evidence 55
 
 <div align="center">
-**Figure 1.55: Listing currently running VirtualBox machines**
 
 ![Figure 1.55 — Listing currently running VirtualBox machines](VulnhubDoomsday-evidence/figure-55.jpg)
+
+**Figure 1.55: Listing currently running VirtualBox machines**
+
 </div>
 
 **Action performed:**
@@ -1139,9 +1249,11 @@ Observation and significance: VBoxManage list runningvms shows which virtual mac
 ### Evidence 56
 
 <div align="center">
-**Figure 1.56: Checking the Doomsday Server VM network configuration**
 
 ![Figure 1.56 — Checking the Doomsday Server VM network configuration](VulnhubDoomsday-evidence/figure-56.jpg)
+
+**Figure 1.56: Checking the Doomsday Server VM network configuration**
+
 </div>
 
 **Action performed:**
@@ -1159,9 +1271,11 @@ Observation and significance: The VBoxManage showvminfo output is filtered for n
 ### Evidence 57
 
 <div align="center">
+  
+![Figure 1.57 — Checking the Control Server VM network configuration](VulnhubDoomsday-evidence/figure-57.jpg)
+
 **Figure 1.57: Checking the Control Server VM network configuration**
 
-![Figure 1.57 — Checking the Control Server VM network configuration](VulnhubDoomsday-evidence/figure-57.jpg)
 </div>
 
 **Action performed:**
@@ -1179,9 +1293,11 @@ Observation and significance: The command checks the Control Server's network-ad
 ### Evidence 58
 
 <div align="center">
-**Figure 1.58: Listing VirtualBox host-only interfaces**
 
 ![Figure 1.58 — Listing VirtualBox host-only interfaces](VulnhubDoomsday-evidence/figure-58.png)
+
+**Figure 1.58: Listing VirtualBox host-only interfaces**
+
 </div>
 
 **Action performed:**
@@ -1199,9 +1315,11 @@ Observation and significance: VBoxManage list hostonlyifs displays the host-only
 ### Evidence 59
 
 <div align="center">
-**Figure 1.59: Reviewing the VirtualBox DHCP server configuration**
 
 ![Figure 1.59 — Reviewing the VirtualBox DHCP server configuration](VulnhubDoomsday-evidence/figure-59.png)
+
+**Figure 1.59: Reviewing the VirtualBox DHCP server configuration**
+
 </div>
 
 **Action performed:**
@@ -1219,9 +1337,11 @@ Observation and significance: The DHCP server listing shows the host-only networ
 ### Evidence 60
 
 <div align="center">
-**Figure 1.60: Reviewing the host-only network adapter details**
 
 ![Figure 1.60 — Reviewing the host-only network adapter details](VulnhubDoomsday-evidence/figure-60.jpg)
+
+**Figure 1.60: Reviewing the host-only network adapter details**
+
 </div>
 
 **Action performed:**
@@ -1242,9 +1362,11 @@ Observation and significance: The screenshot continues the VirtualBox host-only 
 ### Evidence 61
 
 <div align="center">
-**Figure 1.61: Checking the DHCP server and assigned address information**
 
 ![Figure 1.61 — Checking the DHCP server and assigned address information](VulnhubDoomsday-evidence/figure-61.png)
+
+**Figure 1.61: Checking the DHCP server and assigned address information**
+
 </div>
 
 **Action performed:**
@@ -1262,9 +1384,11 @@ Observation and significance: The output shows further DHCP configuration detail
 ### Evidence 62
 
 <div align="center">
-**Figure 1.62: Inspecting captured traffic between Kali and the target**
 
 ![Figure 1.62 — Inspecting captured traffic between Kali and the target](VulnhubDoomsday-evidence/figure-62.png)
+
+**Figure 1.62: Inspecting captured traffic between Kali and the target**
+
 </div>
 
 **Action performed:**
@@ -1282,9 +1406,11 @@ Observation and significance: Tcpdump displays packet details involving the lab 
 ### Evidence 63
 
 <div align="center">
-**Figure 1.63: Continuing the packet-capture inspection**
 
 ![Figure 1.63 — Continuing the packet-capture inspection](VulnhubDoomsday-evidence/figure-63.png)
+
+**Figure 1.63: Continuing the packet-capture inspection**
+
 </div>
 
 **Action performed:**
@@ -1302,9 +1428,11 @@ Observation and significance: The terminal shows further captured packets and th
 ### Evidence 64
 
 <div align="center">
-**Figure 1.64: Checking the final flag-page HTTP response**
 
 ![Figure 1.64 — Checking the final flag-page HTTP response](VulnhubDoomsday-evidence/figure-64.png)
+
+**Figure 1.64: Checking the final flag-page HTTP response**
+
 </div>
 
 **Action performed:**
@@ -1322,9 +1450,11 @@ Observation and significance: The curl output shows the HTTP response from /flag
 ### Evidence 65
 
 <div align="center">
-**Figure 1.65: Reviewing the Doomsday page source from the capture investigation**
 
 ![Figure 1.65 — Reviewing the Doomsday page source from the capture investigation](VulnhubDoomsday-evidence/figure-65.png)
+
+**Figure 1.65: Reviewing the Doomsday page source from the capture investigation**
+
 </div>
 
 **Action performed:**
@@ -1342,9 +1472,11 @@ Observation and significance: The screenshot shows further page-source output, i
 ### Evidence 66
 
 <div align="center">
-**Figure 1.66: Inspecting the captured countdown-page content**
 
 ![Figure 1.66 — Inspecting the captured countdown-page content](VulnhubDoomsday-evidence/figure-66.png)
+
+**Figure 1.66: Inspecting the captured countdown-page content**
+
 </div>
 
 **Action performed:**
@@ -1362,9 +1494,11 @@ Observation and significance: The terminal output displays additional HTML and J
 ### Evidence 67
 
 <div align="center">
-**Figure 1.67: Checking ARP replies from the Control Server again**
 
 ![Figure 1.67 — Checking ARP replies from the Control Server again](VulnhubDoomsday-evidence/figure-67.png)
+
+**Figure 1.67: Checking ARP replies from the Control Server again**
+
 </div>
 
 **Action performed:**
@@ -1382,9 +1516,11 @@ Observation and significance: The arping output shows another successful local-l
 ### Evidence 68
 
 <div align="center">
-**Figure 1.68: Confirming the flag-page failure response again**
 
 ![Figure 1.68 — Confirming the flag-page failure response again](VulnhubDoomsday-evidence/figure-68.png)
+
+**Figure 1.68: Confirming the flag-page failure response again**
+
 </div>
 
 **Action performed:**
@@ -1402,9 +1538,11 @@ Observation and significance: The curl request again returns the message that th
 ### Evidence 69
 
 <div align="center">
-**Figure 1.69: Capturing ARP traffic involving both target addresses**
 
 ![Figure 1.69 — Capturing ARP traffic involving both target addresses](VulnhubDoomsday-evidence/figure-69.png)
+
+**Figure 1.69: Capturing ARP traffic involving both target addresses**
+
 </div>
 
 **Action performed:**
@@ -1422,9 +1560,11 @@ Observation and significance: Tcpdump listens for ARP traffic involving 192.168.
 ### Evidence 70
 
 <div align="center">
-**Figure 1.70: Testing the version response on port 30109 with verbose curl**
 
 ![Figure 1.70 — Testing the version response on port 30109 with verbose curl](VulnhubDoomsday-evidence/figure-70.png)
+
+**Figure 1.70: Testing the version response on port 30109 with verbose curl**
+
 </div>
 
 **Action performed:**
