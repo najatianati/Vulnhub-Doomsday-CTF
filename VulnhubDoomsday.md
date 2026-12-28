@@ -1,1586 +1,770 @@
-# Doomsday CTF — Enumeration and Practical Walkthrough
+# VulnHub Doomsday Device – Week 9 CTF Report
 
 ## 1. Introduction
 
-This practical report documents the investigation of the Doomsday CTF environment. The work begins by obtaining and importing the virtual appliances, then checking the lab network, identifying available services, inspecting the web application, enumerating directories, testing exposed services, and reviewing network traffic. The aim is to explain what was done at each stage, why it was done, and what was learned from the result.
+This report presents my practical investigation of the Doomsday Device virtual machine from VulnHub. The main objective was to identify the services exposed by the target, discover hidden information, recover eight flags and obtain root-level access. Rather than treating each flag as an independent task, I followed the clues in the order they were discovered. This allowed the information recovered at one stage to guide the next stage of the investigation.
 
-## 2. Lab environment
+The assessment started with identifying the target and enumerating its network services. The results showed that several services were available for further testing, including multiple web services and FTP. I then examined web directories, HTML source code, encoded messages and files exposed by the applications. When these methods revealed additional clues, I used packet analysis, document inspection and password recovery to continue the investigation.
 
-The evidence includes a Kali Linux machine and the Doomsday virtual appliances. The Kali interface shown in the terminal uses `192.168.56.103/24` on `eth1`. The target addresses investigated in the screenshots include `192.168.56.105` and `192.168.56.107`. These values are recorded as shown in the evidence and should be checked against the final running VM configuration if the lab is rebuilt.
+Later stages involved analysing image metadata, recovering credentials, accessing the target through SSH and investigating the privileges available to the compromised account. The final objective was to verify that the privilege escalation was successful by reading the protected root flag.
 
-## 3. Evidence-by-evidence procedure
+Each investigation figure explains the purpose of the action, the important result and its relevance to the following stage. The report includes explanations for the lab setup, target discovery and investigation screenshots to show how the evidence supports each stage. The target address used throughout the assessment was `192.168.56.106`, and the Kali address was `192.168.56.103`.
 
-Each evidence item below follows the order of the pictures in the supplied practical document. The figure number and caption are centered in GitHub's rendered view by using an HTML alignment wrapper. The explanation is written as an assignment discussion, while the screenshot itself is kept as the supporting evidence.
+## 2. Tools used
 
+- VirtualBox and Kali Linux for the isolated lab.
+- Nmap and Gobuster for network and web enumeration.
+- Curl, wget and browser tools for retrieving web content.
+- Tshark and capinfos for packet capture analysis.
+- Strings, grep, file and ExifTool for file inspection.
+- Hydra, fcrackzip and John the Ripper for password recovery.
+- Burp Suite for HTTP request testing.
+- FTP, SSH and Netcat for access and privilege escalation.
 
-## Stage A — Obtaining and importing the virtual machines
+## 3. Investigation and evidence
 
-### Evidence 01
+### 3.1 Lab setup and target discovery
 
-<div align="center">
+<p align="center"><strong>Figure 3.1.1: VulnHub target page</strong></p>
 
-![Figure 1.1 — Finding the Doomsday CTF virtual machine](VulnhubDoomsday-evidence/figure-01.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-001.png" alt="Figure 3.1.1: VulnHub target page" width="850"></p>
 
-**Figure 1.1: Finding the Doomsday CTF virtual machine**
+The VulnHub page shows the Doomsday Device virtual machine selected for this assessment. This is the starting point of the lab because it identifies the target that will be downloaded and tested. I used the provided virtual machine as the system under investigation.
 
-</div>
+<p align="center"><strong>Figure 3.1.2: RAR download</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-002.png" alt="Figure 3.1.2: RAR download" width="850"></p>
 
-Finding the Doomsday CTF virtual machine.
+The browser download history shows the Doomsday_Device RAR archive being downloaded. I downloaded this archive because it contains the virtual machine needed for the practical assessment. The download progress also shows that the target was obtained before the installation and network configuration steps.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.1.3: Downloaded archive</strong></p>
 
-The practical work is establishing the lab environment. The purpose is to identify the correct challenge image and obtain the virtual machine supplied for the exercise. Starting from the challenge's own download page helps ensure that the lab uses the intended appliance.
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-003.png" alt="Figure 3.1.3: Downloaded archive" width="850"></p>
 
-Observation and significance: The screenshot shows the Doomsday: 1 virtual machine page on VulnHub. This is the starting point for obtaining the lab files. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The file explorer shows the downloaded Doomsday_Device archive stored on the host computer. I checked that the archive was available locally before extracting it. This confirms that the downloaded file could be used for the next stage of preparing the virtual machine.
 
----
+<p align="center"><strong>Figure 3.1.4: Extracting the archive</strong></p>
 
-### Evidence 02
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-004.png" alt="Figure 3.1.4: Extracting the archive" width="850"></p>
 
-<div align="center">
+The extraction window shows the contents of the downloaded archive being copied to a local folder. I extracted the archive to obtain the virtual machine appliance inside it. This step is necessary because the compressed RAR file cannot be used directly as the target virtual machine in VirtualBox.
 
-![Figure 1.2 — Starting the Doomsday ZIP download](VulnhubDoomsday-evidence/figure-02.png)
+<p align="center"><strong>Figure 3.1.5: Extracted OVA file</strong></p>
 
-**Figure 1.2: Starting the Doomsday ZIP download**
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-005.png" alt="Figure 3.1.5: Extracted OVA file" width="850"></p>
 
-**Action performed:**
+The extracted folder contains the Doomsday_Device Open Virtualization Format appliance. This confirms that the archive extraction produced a virtual machine file that can be imported into VirtualBox. The extracted appliance is the target used for the remaining investigation.
 
-Starting the Doomsday ZIP download.
+<p align="center"><strong>Figure 3.1.6: Doomsday network adapter</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-006.png" alt="Figure 3.1.6: Doomsday network adapter" width="850"></p>
 
-The practical work is establishing the lab environment. The download panel is checked to confirm that the archive is being transferred. Waiting for completion is important because extracting an incomplete archive could produce missing or damaged appliance files.
+The VirtualBox network settings show that the Doomsday Device network adapter is enabled and attached to the Host-only Adapter. I selected this network type so that the target could communicate with Kali on the isolated lab network. This configuration is important because the later discovery and scanning steps depend on both machines being able to reach each other.
 
-Observation and significance: The browser download panel shows Doomsday.zip downloading. This records the beginning of the download process. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.1.7: Kali network adapter</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-007.png" alt="Figure 3.1.7: Kali network adapter" width="850"></p>
 
-### Evidence 03
+The Kali Linux network settings show that its adapter is also connected to the VirtualBox Host-only Adapter. Using the same host-only network for Kali and the target allows them to communicate directly during the assessment. This configuration supports the IP address check and ARP discovery performed after both machines are running.
 
-<div align="center">
+<p align="center"><strong>Figure 3.1.8: Target boot screen</strong></p>
 
-![Figure 1.3 — Confirming the Doomsday ZIP download is complete](VulnhubDoomsday-evidence/figure-03.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/01-lab-setup/evidence-008.png" alt="Figure 3.1.8: Target boot screen" width="850"></p>
 
-**Figure 1.3: Confirming the Doomsday ZIP download is complete**
+The Doomsday Device virtual machine has been started and its console is visible in VirtualBox. This shows that the imported target is running and ready for network discovery. I did not need to log in through this console at this stage because the investigation continues from the Kali machine.
 
-</div>
+### 3.2 Flag 1 – Hidden homepage message
 
-**Action performed:**
+**Recorded flag:** `8CAF9C64F9D1181206FEC7F40A7524B3`
 
-Confirming the Doomsday ZIP download is complete.
+<p align="center"><strong>Figure 3.2.1: Kali IP address</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-009.png" alt="Figure 3.2.1: Kali IP address" width="850"></p>
 
-The practical work is establishing the lab environment. The completed status is checked before moving on. This verifies that the archive is available locally and can be extracted.
+The ip -br addr output shows the Kali host-only interface and its address, 192.168.56.103/24. This confirms the attacking machine is on the correct subnet. The `/24` prefix also shows the network range in which the target should be reachable. Establishing this first avoids confusing the host-only interface with another network interface.
 
-Observation and significance: The browser download panel shows Doomsday.zip marked as done. The archive is ready to be located and extracted. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.2.2: ARP target discovery</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-010.png" alt="Figure 3.2.2: ARP target discovery" width="850"></p>
 
-### Evidence 04
+The ARP scan identifies the live target as 192.168.56.106. I used this address for the remaining investigation. The discovered address is on the same subnet as Kali, so the result provides a reliable starting point for the port scan. The ARP result identifies a host, but it does not yet explain which services are running.
 
-<div align="center">
+<p align="center"><strong>Figure 3.2.3: Full TCP port scan</strong></p>
 
-![Figure 1.4 — Locating the downloaded Doomsday archive](VulnhubDoomsday-evidence/figure-04.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-011.png" alt="Figure 3.2.3: Full TCP port scan" width="850"></p>
 
-**Figure 1.4: Locating the downloaded Doomsday archive**
+The Nmap scan checks all TCP ports rather than only the default ports. It identifies FTP, SSH, HTTP and the additional web services that need further inspection. Scanning the full port range matters because the target exposes services on non-standard ports. These findings explain why the later web enumeration includes ports other than port 80.
 
-</div>
+<p align="center"><strong>Figure 3.2.4: Service version scan</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-012.png" alt="Figure 3.2.4: Service version scan" width="850"></p>
 
-Locating the downloaded Doomsday archive.
+The follow-up Nmap scan checks the services on ports 21, 22, 80, 18888 and 65533. The service information helps me choose what to investigate next. This more focused scan provides information about the software behind each service. Knowing the service type helps distinguish the standard web server from the other web applications and guides the next requests.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.2.5: Web homepage</strong></p>
 
-The practical work is establishing the lab environment. The archive is located in File Explorer so that the correct file can be extracted. This also establishes where the extracted files will be stored.
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-013.png" alt="Figure 3.2.5: Web homepage" width="850"></p>
 
-Observation and significance: File Explorer shows the downloaded Doomsday compressed archive. This confirms where the downloaded file is stored. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+Opening the web server shows an under-construction page. The visible content does not contain the first flag, so I inspected the source. The page appears ordinary when viewed in the browser, but that does not mean the server has no useful information. Checking the source is a logical next step because HTML comments are not shown in the rendered page.
 
----
+<p align="center"><strong>Figure 3.2.6: Initial web path response</strong></p>
 
-### Evidence 05
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-014.png" alt="Figure 3.2.6: Initial web path response" width="850"></p>
 
-<div align="center">
+The requested path returns a 404 response. This shows that guessing a path without evidence does not immediately reveal useful content. A 404 response means that the requested resource was not found at that location. It is useful to record this result because it prevents treating an invalid path as a successful discovery.
 
-![Figure 1.5 — Selecting the extraction destination](VulnhubDoomsday-evidence/figure-05.png)
+<p align="center"><strong>Figure 3.2.7: Checking the HTTP response</strong></p>
 
-**Figure 1.5: Selecting the extraction destination**
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-015.png" alt="Figure 3.2.7: Checking the HTTP response" width="850"></p>
 
-</div>
+The curl output confirms the HTTP 404 response. I checked the response directly from the terminal to distinguish the server response from a browser display issue. Using curl makes it possible to inspect the response without relying on the browser. The result confirms that the server itself returned the error, so the next step is to examine a known valid page.
 
-**Action performed:**
+<p align="center"><strong>Figure 3.2.8: Reading the response with less</strong></p>
 
-Selecting the extraction destination.
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-016.png" alt="Figure 3.2.8: Reading the response with less" width="850"></p>
 
-**Detailed explanation and observation:**
+The response is displayed in the terminal for closer inspection. This makes it easier to read the returned content and identify any useful clues. Displaying the response in a terminal makes it easier to review its structure and search for unexpected content. This is particularly helpful when a browser presents only the rendered output.
 
-The practical work is establishing the lab environment. The extraction destination is reviewed before confirming the operation. Keeping the files in a known folder makes it easier to select the correct appliance files later.
+<p align="center"><strong>Figure 3.2.9: Saving the homepage source</strong></p>
 
-Observation and significance: The Windows extraction dialog displays the destination folder for the archive contents. The extraction location is checked before proceeding. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-017.png" alt="Figure 3.2.9: Saving the homepage source" width="850"></p>
 
----
+The curl command saves the homepage HTML locally. Keeping a local copy makes it easier to inspect the source repeatedly. Saving the response also means that the same evidence can be searched without repeatedly requesting the page. The local HTML becomes the input for the subsequent source inspection.
 
-### Evidence 06
+<p align="center"><strong>Figure 3.2.10: Inspecting the HTML source</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-018.png" alt="Figure 3.2.10: Inspecting the HTML source" width="850"></p>
 
-![Figure 1.6 — Monitoring the extraction process](VulnhubDoomsday-evidence/figure-06.png)
+The cat command displays the downloaded HTML. I looked for content that was hidden from the rendered homepage. The source view includes markup and comments that the browser normally hides. I therefore examined the raw file rather than assuming the visible homepage was the complete response.
 
-**Figure 1.6: Monitoring the extraction process**
+<p align="center"><strong>Figure 3.2.11: Long HTML comment</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-019.png" alt="Figure 3.2.11: Long HTML comment" width="850"></p>
 
-**Action performed:**
+The source contains a long encoded HTML comment. This is important because comments are not normally displayed to website visitors. The unusual length and encoded appearance of the comment distinguish it from ordinary developer notes. This provides a specific clue to investigate rather than guessing unrelated directories.
 
-Monitoring the extraction process.
+<p align="center"><strong>Figure 3.2.12: Finding the comment with grep</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-020.png" alt="Figure 3.2.12: Finding the comment with grep" width="850"></p>
 
-The practical work is establishing the lab environment. The progress window shows Windows copying the archive contents. The operation must finish before the extracted directory is inspected.
+The grep output isolates the comment in the HTML. This reduces the amount of source text I need to inspect. Isolating the comment makes it easier to copy the encoded data accurately. It also demonstrates that the interesting information came from the downloaded homepage source.
 
-Observation and significance: The extraction progress window shows files being copied from the Doomsday archive. The process is still running in this screenshot. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.2.13: Base64 decoding</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-021.png" alt="Figure 3.2.13: Base64 decoding" width="850"></p>
 
-### Evidence 07
+The encoded comment is passed through a Base64 decoder. The decoded output still contains another representation, so the decoding process is not finished yet. Base64 decoding changes the representation of the comment, but the result is not yet ordinary prose. The remaining symbols suggest that a second decoding stage is needed.
 
-<div align="center">
+<p align="center"><strong>Figure 3.2.14: Morse code decoding and Flag 1</strong></p>
 
-![Figure 1.7 — Checking the extracted Doomsday files](VulnhubDoomsday-evidence/figure-07.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/02-flag-1/evidence-022.png" alt="Figure 3.2.14: Morse code decoding and Flag 1" width="850"></p>
 
-**Figure 1.7: Checking the extracted Doomsday files**
+The Python decoding step converts the Morse-style output into readable text. The resulting message contains Flag 1. This completes the two-stage decoding process. The readable result establishes that the first flag was hidden in the homepage source rather than in the visible web content.
 
-</div>
+### 3.3 Flag 2 – Hidden directory and follow-up enumeration
 
-**Action performed:**
+**Recorded flag:** `0a9025f72493da059a26db3acb0e2c42`
 
-Checking the extracted Doomsday files.
+<p align="center"><strong>Figure 3.3.1: Enumerating port 65533</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-023.png" alt="Figure 3.3.1: Enumerating port 65533" width="850"></p>
 
-The practical work is establishing the lab environment. The extracted contents are checked to identify the two virtual appliances and the README. Distinguishing the Doomsday Server from the Control Server helps avoid importing the wrong appliance.
+Gobuster checks for hidden directories on the web service running on port 65533. The output identifies the secret path to investigate. Directory enumeration is important here because the service uses an uncommon port and its hidden content is not linked from the main page. The discovered path gives a concrete location to request directly.
 
-Observation and significance: The extracted folder contains the Doomsday CTF Doomsday Server appliance, a README file, and the Doomsday CTF Control Server appliance. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.3.2: Reading the secret directory and Flag 2</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-024.png" alt="Figure 3.3.2: Reading the secret directory and Flag 2" width="850"></p>
 
-### Evidence 08
+The curl request displays the response from the discovered secret directory. The flag is visible in the returned HTML, confirming the directory enumeration result. The response verifies that the path identified by Gobuster contains the expected flag. This is stronger evidence than a directory listing alone because the actual flag content is returned.
 
-<div align="center">
+<p align="center"><strong>Figure 3.3.3: Enumerating port 80</strong></p>
 
-![Figure 1.8 — Reviewing the virtual machines in VirtualBox Manager](VulnhubDoomsday-evidence/figure-08.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-025.png" alt="Figure 3.3.3: Enumerating port 80" width="850"></p>
 
-**Figure 1.8: Reviewing the virtual machines in VirtualBox Manager**
+Gobuster is run against the main web server. The output provides additional directories to investigate after recovering the second flag. The main web server can have different content from the service on port 65533. Enumerating it separately reveals other paths that are relevant to the investigation after Flag 2.
 
-</div>
+<p align="center"><strong>Figure 3.3.4: Testing network reachability</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-026.png" alt="Figure 3.3.4: Testing network reachability" width="850"></p>
 
-Reviewing the virtual machines in VirtualBox Manager.
+The ping command checks whether the target responds on the lab network. This confirms basic connectivity before continuing with the next web requests. The reachability check is useful before continuing because a failed request could otherwise be mistaken for a missing resource. A response confirms that the target is still accessible on the lab network.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.3.5: Checking the nick directory headers</strong></p>
 
-The practical work is establishing the lab environment. VirtualBox Manager is opened to manage the lab machines. It provides the interface for importing appliances and checking their power state.
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-027.png" alt="Figure 3.3.5: Checking the nick directory headers" width="850"></p>
 
-Observation and significance: VirtualBox Manager is open and displays the available virtual machines. This is the environment used to import and run the Doomsday appliances. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The curl header request checks how the nick directory responds. This helps determine whether the directory exists and whether the server redirects or returns content. Checking the response headers is a quick way to determine how the server handles the directory request. The result helps decide whether to inspect the response body or follow a redirect.
 
----
+<p align="center"><strong>Figure 3.3.6: Inspecting the nick directory HTML</strong></p>
 
-### Evidence 09
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-028.png" alt="Figure 3.3.6: Inspecting the nick directory HTML" width="850"></p>
 
-<div align="center">
+The HTML response from the nick directory is displayed. I examined the page source for file references that could lead to further evidence. The raw HTML is more useful than the rendered page when the objective is to identify linked files. This inspection leads towards the farewell text and the packet capture used in the next stage.
 
-![Figure 1.9 — Selecting the Doomsday appliance for import](VulnhubDoomsday-evidence/figure-09.png)
+<p align="center"><strong>Figure 3.3.7: Saving and reading the nick page</strong></p>
 
-**Figure 1.9: Selecting the Doomsday appliance for import**
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-029.png" alt="Figure 3.3.7: Saving and reading the nick page" width="850"></p>
 
-</div>
+The nick page is saved locally and then read from the terminal. This makes the file references easier to inspect and preserve. Keeping the page locally makes it easier to search the references and document the source of the clues. It also provides a clear link between the web enumeration and the file downloads.
 
-**Action performed:**
+<p align="center"><strong>Figure 3.3.8: Reading farewell.txt</strong></p>
 
-Selecting the Doomsday appliance for import.
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-030.png" alt="Figure 3.3.8: Reading farewell.txt" width="850"></p>
 
-**Detailed explanation and observation:**
+The farewell text file contains a clue that leads to the packet capture investigation. I used this clue to continue following the target story. The farewell message provides context for the next investigation rather than simply revealing a flag. Its reference to network-related evidence explains why the packet capture was downloaded and examined.
 
-The practical work is establishing the lab environment. The import wizard is used to select the appliance file. An OVA appliance contains the virtual machine configuration and virtual disk information needed for import.
+<p align="center"><strong>Figure 3.3.9: Downloading nick.pcap</strong></p>
 
-Observation and significance: The Import Virtual Appliance wizard is open and a Doomsday appliance file is selected. This begins the appliance import process. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-031.png" alt="Figure 3.3.9: Downloading nick.pcap" width="850"></p>
 
----
+The wget command downloads the packet capture file from the nick directory. The local copy can then be analysed with packet inspection tools. Downloading the capture locally allows repeated analysis without depending on the web service. The file becomes an important source of information about the target’s earlier network activity.
 
-### Evidence 10
+<p align="center"><strong>Figure 3.3.10: Confirming the packet capture file</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-032.png" alt="Figure 3.3.10: Confirming the packet capture file" width="850"></p>
 
-![Figure 1.10 — Reviewing the appliance import settings](VulnhubDoomsday-evidence/figure-10.png)
+The ls output confirms that nick.pcap exists in the working directory. This verifies the download before running packet analysis. The listing confirms that the expected file was saved under the correct name. This prevents later analysis from accidentally using an empty or incorrectly downloaded file.
 
-**Figure 1.10: Reviewing the appliance import settings**
+<p align="center"><strong>Figure 3.3.11: Inspecting capture metadata</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-033.png" alt="Figure 3.3.11: Inspecting capture metadata" width="850"></p>
 
-**Action performed:**
+The capinfos command displays information about the capture file. This confirms the file is readable and provides basic details about its packet contents. Capture metadata helps establish that the file contains network traffic and can be parsed by analysis tools. It is a preliminary check before filtering individual protocols.
 
-Reviewing the appliance import settings.
+<p align="center"><strong>Figure 3.3.12: Extracting packet information</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-034.png" alt="Figure 3.3.12: Extracting packet information" width="850"></p>
 
-The practical work is establishing the lab environment. The proposed appliance settings are reviewed before import. Checking the machine name and import options reduces the chance of importing the wrong appliance.
+The tshark output shows network traffic from the capture. I used it to identify relevant protocols and recover information transferred over the network. Reviewing the traffic gives a broader view of the protocols present in the capture. The useful traffic can then be narrowed down to the FTP-related activity that contains the next clues.
 
-Observation and significance: The appliance settings screen displays the virtual machine name and import options. These settings are reviewed before the appliance is imported. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.3.13: Enumerating the Koken web service</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-035.png" alt="Figure 3.3.13: Enumerating the Koken web service" width="850"></p>
 
-### Evidence 11
+Gobuster is run against the web service on port 18888. This identifies paths associated with the Koken application and its content. The service on port 18888 is investigated independently because it runs a separate web application. Its paths and returned content help connect the network clues with the Koken application.
 
-<div align="center">
+<p align="center"><strong>Figure 3.3.14: Inspecting Koken source output</strong></p>
 
-![Figure 1.11 — Confirming the Doomsday Server appliance entry](VulnhubDoomsday-evidence/figure-11.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-036.png" alt="Figure 3.3.14: Inspecting Koken source output" width="850"></p>
 
-**Figure 1.11: Confirming the Doomsday Server appliance entry**
+The terminal displays content returned by the Koken service. I checked this output for references to user profiles and files. Reviewing the returned content in the terminal allows raw links and references to be examined. This is useful when the application contains information that is not immediately obvious in the browser.
 
-</div>
+<p align="center"><strong>Figure 3.3.15: Investigating Angela references</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-037.png" alt="Figure 3.3.15: Investigating Angela references" width="850"></p>
 
-Confirming the Doomsday Server appliance entry.
+The web response is inspected for references associated with Angela. This helps connect the web content to the clues found elsewhere in the lab. Angela’s name is important because it reappears in later files and application content. Keeping track of this connection helps explain why her profile and related metadata are examined later.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.3.16: Reviewing further Koken output</strong></p>
 
-The practical work is establishing the lab environment. The imported Doomsday Server entry is visible in VirtualBox. Its powered-off state indicates that it has been registered but is not running in this screenshot.
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-038.png" alt="Figure 3.3.16: Reviewing further Koken output" width="850"></p>
 
-Observation and significance: VirtualBox Manager displays the Doomsday CTF Doomsday Server entry as powered off. This confirms that the appliance has been added. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+Additional Koken output is displayed to continue checking the application content. This preserves the investigation trail rather than assuming the first result was complete. The additional output is checked to avoid overlooking relevant links or user information. This provides continuity between the Koken enumeration and the packet analysis.
 
----
+<p align="center"><strong>Figure 3.3.17: Filtering FTP data packets</strong></p>
 
-### Evidence 12
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-039.png" alt="Figure 3.3.17: Filtering FTP data packets" width="850"></p>
 
-<div align="center">
-  
-![Figure 1.12 — Selecting the Doomsday Control Server appliance](VulnhubDoomsday-evidence/figure-12.png)
+The tshark filter focuses on FTP data in the packet capture. This is useful because transferred files can reveal more than the FTP command channel alone. Filtering FTP data traffic reduces the amount of unrelated information that must be inspected. It focuses the analysis on transferred content, where filenames and file contents may be recoverable.
 
-**Figure 1.12: Selecting the Doomsday Control Server appliance**
+<p align="center"><strong>Figure 3.3.18: Reviewing packet output</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-040.png" alt="Figure 3.3.18: Reviewing packet output" width="850"></p>
 
-**Action performed:**
+The packet listing shows the network traffic being inspected. I compared the relevant packets to understand what files and commands were involved. The packet list provides context about the sequence of FTP communication. Reviewing it helps distinguish the control traffic from the data transfers that contain useful evidence.
 
-Selecting the Doomsday Control Server appliance.
+<p align="center"><strong>Figure 3.3.19: Examining additional packet records</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-041.png" alt="Figure 3.3.19: Examining additional packet records" width="850"></p>
 
-The practical work is establishing the lab environment. The second appliance is selected separately. The lab includes a Doomsday Server and a Control Server, so both must be imported as distinct virtual machines.
+The next packet listing continues the inspection of the capture. This helps confirm that the interesting data belongs to the same FTP activity. Comparing the related records helps confirm that the traffic belongs to the same investigation. This reduces the risk of attributing unrelated packet data to the clue being followed.
 
-Observation and significance: The Import Virtual Appliance wizard shows the Doomsday CTF Control Server appliance file selected for import. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.3.20: Identifying the relevant packet content</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-042.png" alt="Figure 3.3.20: Identifying the relevant packet content" width="850"></p>
 
-### Evidence 13
+The packet analysis output is narrowed down to the useful traffic. This supports the decision to inspect the recovered files directly. Narrowing the packet selection makes the subsequent file extraction more focused. The result supports moving from general traffic inspection to examining the actual recovered files.
 
-<div align="center">
+<p align="center"><strong>Figure 3.3.21: Listing recovered FTP files</strong></p>
 
-![Figure 1.13 — Reviewing the Control Server appliance settings](VulnhubDoomsday-evidence/figure-13.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-043.png" alt="Figure 3.3.21: Listing recovered FTP files" width="850"></p>
 
-**Figure 1.13: Reviewing the Control Server appliance settings**
+The ls command shows the files obtained from the FTP data. This confirms which files were available for the next stage of analysis. The recovered file listing confirms that the FTP traffic contained usable file data. Examining the files directly is more reliable than trying to infer their meaning from packet headers alone.
 
-</div>
+<p align="center"><strong>Figure 3.3.22: Reading new_identity</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-044.png" alt="Figure 3.3.22: Reading new_identity" width="850"></p>
 
-Reviewing the Control Server appliance settings.
+The cat command displays the contents of the recovered new_identity file. This provides a direct clue from the transferred FTP data. Reading the file in plain text reveals the clue contained in the transfer. This connects the packet capture to the next stage of the investigation and preserves the original evidence trail.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.3.23: Inspecting the identity file in hexadecimal</strong></p>
 
-The practical work is establishing the lab environment. The Control Server settings are reviewed before completing its import. This records the identity and configuration of the second appliance.
+<p align="center"><img src="VulnhubDoomsday-evidence/03-flag-2/evidence-045.png" alt="Figure 3.3.23: Inspecting the identity file in hexadecimal" width="850"></p>
 
-Observation and significance: The import settings identify the Doomsday CTF Control Server and show its virtual hardware and storage options before import. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The hex dump shows the raw contents of the recovered file. This is useful for checking whether the file contains hidden bytes or formatting not obvious in plain text. A hexadecimal view is useful because it shows the actual byte representation of the file. This can reveal hidden characters or unusual formatting that a normal text display would not make obvious.
 
----
+### 3.4 Flag 3 – Hidden Word document
 
-### Evidence 14
+**Recorded flag:** `50f1ff7bc72bb24c0082be83a8b8c497`
 
-<div align="center">
+<p align="center"><strong>Figure 3.4.1: Web enumeration with file extensions</strong></p>
 
-![Figure 1.14 — Confirming the Control Server appliance entry](VulnhubDoomsday-evidence/figure-14.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-046.png" alt="Figure 3.4.1: Web enumeration with file extensions" width="850"></p>
 
-**Figure 1.14: Confirming the Control Server appliance entry**
+Gobuster is run with extension checks to locate files as well as directories. This is useful when the next clue is stored in a document rather than a normal web page. Adding extension checks changes the search from directory-only enumeration to looking for likely files. This is relevant because the next clue is stored in a document on the web server.
 
-</div>
+<p align="center"><strong>Figure 3.4.2: Checking FTP service scripts</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-047.png" alt="Figure 3.4.2: Checking FTP service scripts" width="850"></p>
 
-Confirming the Control Server appliance entry.
+The Nmap FTP script scan checks the service for additional information. The result helps confirm the FTP service and whether further enumeration is worthwhile. The FTP script scan provides further information about the service rather than relying only on its open port. This helps establish which parts of the FTP service deserve closer inspection.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.4.3: Finding the staff blog document</strong></p>
 
-The practical work is establishing the lab environment. The Control Server appears in VirtualBox as a registered, powered-off machine. Both appliances have now been added; this screenshot does not itself prove network reachability.
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-048.png" alt="Figure 3.4.3: Finding the staff blog document" width="850"></p>
 
-Observation and significance: VirtualBox Manager displays the Doomsday CTF Control Server entry as powered off, confirming that the second appliance has been imported. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The curl request against port 80 reveals the staff blog path and document reference. This provides the location of the file used to recover the next flag. The staff blog is useful because it exposes a reference to a downloadable document. The file location becomes the next concrete lead for recovering the third flag.
 
----
+<p align="center"><strong>Figure 3.4.4: Testing the document on port 65533</strong></p>
 
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-049.png" alt="Figure 3.4.4: Testing the document on port 65533" width="850"></p>
 
-## Stage B — Checking the lab network and target reachability
+The request on port 65533 returns a 404 response. This shows that the document is not available from that service and prevents using the wrong port. This negative result distinguishes the document’s location from the other web service. Testing the correct port is important because the same target address hosts different applications.
 
-### Evidence 15
+<p align="center"><strong>Figure 3.4.5: Checking the document on port 18888</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-050.png" alt="Figure 3.4.5: Checking the document on port 18888" width="850"></p>
 
-![Figure 1.15 — Checking Kali Linux network interface information](VulnhubDoomsday-evidence/figure-15.jpg)
+The response from port 18888 shows a redirect rather than the expected document. I therefore continued using the path that actually served the file. The redirect indicates that this service does not return the expected document directly. Recording this response helps explain why the investigation returned to the staff blog location.
 
-**Figure 1.15: Checking Kali Linux network interface information**
+<p align="center"><strong>Figure 3.4.6: Downloading CreedThoughts.doc</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-051.png" alt="Figure 3.4.6: Downloading CreedThoughts.doc" width="850"></p>
 
-**Action performed:**
+The wget command downloads CreedThoughts.doc from the staff blog. The document is saved locally for file type and string analysis. Downloading the document provides a local copy that can be analysed with file inspection tools. The next task is to determine its actual format and how the hidden text is stored.
 
-Checking Kali Linux network interface information.
+<p align="center"><strong>Figure 3.4.7: Confirming the downloaded document</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-052.png" alt="Figure 3.4.7: Confirming the downloaded document" width="850"></p>
 
-The practical work is checking communication on the isolated lab network. The interface listing helps identify the Kali adapter connected to the host-only lab network. Later scans and packet captures must use the correct lab-facing interface.
+The ls output confirms that the Word document exists locally. This is a simple check before analysing the file contents. Confirming the file exists locally is a simple but necessary check before running analysis commands. It also records the exact filename used for the following steps.
 
-Observation and significance: The terminal displays network interface information from Kali Linux. This is used to identify the interface connected to the lab network. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.4.8: Identifying the Word document format</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-053.png" alt="Figure 3.4.8: Identifying the Word document format" width="850"></p>
 
-### Evidence 16
+The file command identifies the downloaded document format. This helps determine how the readable text may be stored inside the file. Identifying the document format helps choose an appropriate method for extracting readable content. A binary Word file should not be treated as ordinary text.
 
-<div align="center">
+<p align="center"><strong>Figure 3.4.9: Rechecking the document type</strong></p>
 
-![Figure 1.16 — Confirming the Kali eth1 address](VulnhubDoomsday-evidence/figure-16.jpg)
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-054.png" alt="Figure 3.4.9: Rechecking the document type" width="850"></p>
 
-**Figure 1.16: Confirming the Kali eth1 address**
+The file output is inspected again to confirm the document is not simply a plain text file. This supports using an appropriate strings extraction method. The second format check supports using a different strings option for the document. This is important because the text may be stored in Unicode rather than in a simple ASCII representation.
 
-</div>
+<p align="center"><strong>Figure 3.4.10: Extracting readable document text</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-055.png" alt="Figure 3.4.10: Extracting readable document text" width="850"></p>
 
-Confirming the Kali eth1 address.
+The strings -el command extracts little-endian Unicode text from the Word document. This reveals text that is not visible through a normal plain-text cat command. The `-el` option targets little-endian Unicode strings, which can reveal text missed by a default extraction. This is a useful example of adapting the analysis method to the file format.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.4.11: Inspecting extracted Unicode document strings</strong></p>
 
-The practical work is checking communication on the isolated lab network. The concise interface output confirms the IPv4 address assigned to eth1. The address 192.168.56.103/24 places Kali in the 192.168.56.0/24 subnet shown in the lab evidence.
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-056.png" alt="Figure 3.4.11: Inspecting extracted Unicode document strings" width="850"></p>
 
-Observation and significance: The command output shows eth1 configured with the address 192.168.56.103/24. This is the Kali machine's address on the host-only network. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The extracted Unicode strings contain the document clue. This confirms that the flag was embedded in the Word document content. The result demonstrates that useful information was embedded in the document rather than displayed through the website itself. This shows why downloading and analysing the file was necessary.
 
----
+<p align="center"><strong>Figure 3.4.12: Recovering Flag 3 from additional document strings</strong></p>
 
-### Evidence 17
+<p align="center"><img src="VulnhubDoomsday-evidence/04-flag-3/evidence-057.png" alt="Figure 3.4.12: Recovering Flag 3 from additional document strings" width="850"></p>
 
-<div align="center">
+A further strings command is used to inspect the document output. This helps confirm the recovered content and provides another view of the embedded text. Checking the output again helps distinguish the relevant document text from other binary content. The additional view supports the reliability of the extracted result.
 
-![Figure 1.17 — Checking the route to the lab subnet](VulnhubDoomsday-evidence/figure-17.jpg)
+### 3.5 Flag 4 – FTP credential investigation and reminder
 
-**Figure 1.17: Checking the route to the lab subnet**
+**Recorded flag:** `4955cbee5a6a5a48ce79624932bd1374`
 
-</div>
+<p align="center"><strong>Figure 3.5.1: Recovering FTP credential clues</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/05-flag-4/evidence-058.png" alt="Figure 3.5.1: Recovering FTP credential clues" width="850"></p>
 
-Checking the route to the lab subnet.
+The packet analysis shows FTP login information involving Creed. This provides the username needed for the password testing stage. The FTP traffic provides a username and authentication context for the next stage. Rather than guessing an account, I used the packet evidence to identify Creed as the relevant user.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.5.2: Building the password candidate list</strong></p>
 
-The practical work is checking communication on the isolated lab network. The route table confirms that traffic for 192.168.56.0/24 is sent through eth1. This helps identify the interface used for target testing.
+<p align="center"><img src="VulnhubDoomsday-evidence/05-flag-4/evidence-059.png" alt="Figure 3.5.2: Building the password candidate list" width="850"></p>
 
-Observation and significance: The routing table shows the 192.168.56.0/24 network reachable through eth1. This confirms the route Kali uses to communicate with lab machines. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The seq and sed commands generate a candidate password list. I used the clues from the capture rather than starting with an unrelated large wordlist. A targeted candidate list reduces unnecessary password attempts. The important point is that the candidates were based on clues already recovered from the investigation.
 
----
+<p align="center"><strong>Figure 3.5.3: Checking the candidate list size</strong></p>
 
-### Evidence 18
+<p align="center"><img src="VulnhubDoomsday-evidence/05-flag-4/evidence-060.png" alt="Figure 3.5.3: Checking the candidate list size" width="850"></p>
 
-<div align="center">
+The wc output shows how many password candidates were generated. This confirms that the list was created and is ready for Hydra. The number of lines gives a quick indication of the size of the search space. This is useful for checking that the list is neither empty nor unexpectedly large before testing it.
 
-![Figure 1.18 — Testing connectivity to the Doomsday Server](VulnhubDoomsday-evidence/figure-18.png)
+<p align="center"><strong>Figure 3.5.4: Testing Creed FTP credentials</strong></p>
 
-**Figure 1.18: Testing connectivity to the Doomsday Server**
+<p align="center"><img src="VulnhubDoomsday-evidence/05-flag-4/evidence-061.png" alt="Figure 3.5.4: Testing Creed FTP credentials" width="850"></p>
 
-</div>
+Hydra tests the candidate passwords against FTP and reports a successful login. This provides working credentials for the Creed account. A successful Hydra result provides evidence that the candidate list contained a valid credential. The credential can then be checked by opening an actual FTP session rather than relying only on the automated output.
 
-**Action performed:**
+<p align="center"><strong>Figure 3.5.5: Logging in and downloading FTP files</strong></p>
 
-Testing connectivity to the Doomsday Server.
+<p align="center"><img src="VulnhubDoomsday-evidence/05-flag-4/evidence-062.png" alt="Figure 3.5.5: Logging in and downloading FTP files" width="850"></p>
 
-**Detailed explanation and observation:**
+The FTP session lists the available files and downloads the reminder and archive. The successful login confirms the credential discovered by Hydra. Listing the remote directory shows what the recovered account can access. Downloading the files also demonstrates how valid credentials can expose further sensitive information.
 
-The practical work is checking communication on the isolated lab network. Ping is used as an initial ICMP reachability test to 192.168.56.105. Replies indicate that the target responds to ICMP at the time of testing; packet-loss and timing statistics record connection quality.
+<p align="center"><strong>Figure 3.5.6: Reading reminder.txt and Flag 5</strong></p>
 
-Observation and significance: The ping output shows replies from 192.168.56.105. The replies confirm that the Doomsday Server is reachable at this point in the test. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><img src="VulnhubDoomsday-evidence/05-flag-4/evidence-063.png" alt="Figure 3.5.6: Reading reminder.txt and Flag 5" width="850"></p>
 
----
+The reminder file is displayed in the terminal and contains Flag 5. The archive remains available for the next investigation stage. The reminder file contains the fifth flag, while the archive provides a separate lead for the following stage. This is a good example of one authenticated service yielding more than one useful item.
 
-### Evidence 19
+### 3.6 Flag 5 – Archive and Koken database investigation
 
-<div align="center">
+**Recorded flag:** `d2d1b5f66d0e00b35fe2bdee7ffcb398`
 
-![Figure 1.19 — Checking ARP resolution for the Doomsday Server](VulnhubDoomsday-evidence/figure-19.jpg)
+<p align="center"><strong>Figure 3.6.1: Confirming the downloaded archive</strong></p>
 
-**Figure 1.19: Checking ARP resolution for the Doomsday Server**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-064.png" alt="Figure 3.6.1: Confirming the downloaded archive" width="850"></p>
 
-</div>
+The ls output shows the downloaded archive file. This confirms that the FTP transfer completed before attempting to recover its contents. Checking the archive locally confirms that it is available for analysis. The next step is to recover its contents without assuming that the archive is unprotected.
 
-**Action performed:**
+<p align="center"><strong>Figure 3.6.2: Generating archive password candidates</strong></p>
 
-Checking ARP resolution for the Doomsday Server.
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-065.png" alt="Figure 3.6.2: Generating archive password candidates" width="850"></p>
 
-**Detailed explanation and observation:**
+The Python command builds a password candidate list from the available clues. This keeps the archive password testing focused on information already recovered. The password candidates are generated from known clue material instead of an arbitrary list. This makes the archive recovery process more focused and easier to justify in the report.
 
-The practical work is checking communication on the isolated lab network. Arping checks address resolution on the local Ethernet segment. Replies associate the target IP with a MAC address, helping distinguish local-link reachability from application or TCP-port availability.
+<p align="center"><strong>Figure 3.6.3: Cracking the ZIP password</strong></p>
 
-Observation and significance: The arping output shows replies associated with 192.168.56.105. This checks local-link reachability and confirms an address-to-MAC response. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-066.png" alt="Figure 3.6.3: Cracking the ZIP password" width="850"></p>
 
----
+The fcrackzip command tests the candidate list against the archive. The output identifies a working password that allows the contents to be extracted. The successful password test explains how the protected archive was opened. It is important to distinguish recovering the password from actually verifying that the extracted content is readable.
 
-### Evidence 20
+<p align="center"><strong>Figure 3.6.4: Extracting the email from the archive</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-067.png" alt="Figure 3.6.4: Extracting the email from the archive" width="850"></p>
 
-![Figure 1.20 — Testing connectivity to the Control Server](VulnhubDoomsday-evidence/figure-20.jpg)
+The unzip command extracts the archive and reveals an email file. The successful extraction confirms the archive password was correct. Successful extraction verifies that the password was correct and reveals the next evidence file. The email becomes the source for the subsequent Michael and Angela clues.
 
-**Figure 1.20: Testing connectivity to the Control Server**
+<p align="center"><strong>Figure 3.6.5: Reading the email clue</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-068.png" alt="Figure 3.6.5: Reading the email clue" width="850"></p>
 
-**Action performed:**
+The email is displayed with cat. It provides clues related to Michael, Angela and the next part of the investigation. The email connects several pieces of information that were previously discovered separately. Reading it in context helps explain why the investigation returns to the Koken application.
 
-Testing connectivity to the Control Server.
+<p align="center"><strong>Figure 3.6.6: Reviewing the Angela-related candidate list</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-069.png" alt="Figure 3.6.6: Reviewing the Angela-related candidate list" width="850"></p>
 
-The practical work is checking communication on the isolated lab network. The ping test is repeated against 192.168.56.107. The output records the ICMP result for the Control Server, which may differ from the Doomsday Server.
+The terminal displays a list of names associated with Angela. I used these names as clue material for the Koken login investigation. The list is retained because the names provide potential account or password clue material. It also documents the reasoning behind the next authentication tests.
 
-Observation and significance: The ping command targets 192.168.56.107. The screenshot records the ICMP connectivity result observed during this test. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.6.7: Checking Angela profile information</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-070.png" alt="Figure 3.6.7: Checking Angela profile information" width="850"></p>
 
-### Evidence 21
+The curl request retrieves Angela-related metadata from the Koken service. This helps connect the account information to the available clues. The profile metadata provides a way to compare the names found in the email with actual application information. This helps narrow the investigation to relevant values.
 
-<div align="center">
+<p align="center"><strong>Figure 3.6.8: Filtering Angela metadata</strong></p>
 
-![Figure 1.21 — Checking ARP resolution for the Control Server](VulnhubDoomsday-evidence/figure-21.jpg)
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-071.png" alt="Figure 3.6.8: Filtering Angela metadata" width="850"></p>
 
-**Figure 1.21: Checking ARP resolution for the Control Server**
+The curl output is filtered to isolate Angela-related information. This reduces the amount of HTML and makes the relevant values easier to compare. Filtering the response makes it easier to identify the relevant profile fields. This is more efficient than manually reviewing a large amount of unrelated HTML.
 
-</div>
+<p align="center"><strong>Figure 3.6.9: Inspecting the metadata values</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-072.png" alt="Figure 3.6.9: Inspecting the metadata values" width="850"></p>
 
-Checking ARP resolution for the Control Server.
+The terminal displays the relevant metadata lines. I checked these values for information that could help with the login and content discovery. The selected metadata values are checked against the previously recovered clues. This supports the next step of inspecting how the application handles authentication.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.6.10: Finding the Koken JavaScript file</strong></p>
 
-The practical work is checking communication on the isolated lab network. Arping is useful because a host may respond to ARP even when it does not respond to ICMP echo requests. ARP replies indicate local-link presence, but do not establish that a TCP service is open.
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-073.png" alt="Figure 3.6.10: Finding the Koken JavaScript file" width="850"></p>
 
-Observation and significance: The arping output shows replies for 192.168.56.107. This indicates that the host responds at the local Ethernet layer even if ping does not receive ICMP replies. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The curl and wget commands identify and download the Koken JavaScript file. This allows the client-side login behaviour to be inspected locally. Downloading the JavaScript provides a local copy of the application logic for inspection. Client-side files can reveal request structure even though they do not replace server-side validation.
 
----
+<p align="center"><strong>Figure 3.6.11: Reading the downloaded JavaScript</strong></p>
 
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-074.png" alt="Figure 3.6.11: Reading the downloaded JavaScript" width="850"></p>
 
-## Stage C — Port and service enumeration
+The terminal displays the downloaded JavaScript source. I examined it to understand how the Koken application handles login and requests. Reading the source helps identify functions and endpoints used by the application. This information is useful when examining login requests and possible application weaknesses.
 
-### Evidence 22
+<p align="center"><strong>Figure 3.6.12: Searching JavaScript and exploit information</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-075.png" alt="Figure 3.6.12: Searching JavaScript and exploit information" width="850"></p>
 
-![Figure 1.22 — Scanning the Doomsday Server for open services](VulnhubDoomsday-evidence/figure-22.png)
+The source is searched for login-related functions and Searchsploit identifies a Koken arbitrary file upload issue. This links the application version to a relevant weakness. The combination of source inspection and exploit research connects the application behaviour to a potentially relevant weakness. The exploit information is treated as a lead that still needs to be tested on the lab target.
 
-**Figure 1.22: Scanning the Doomsday Server for open services**
+<p align="center"><strong>Figure 3.6.13: Inspecting the Searchsploit result</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-076.png" alt="Figure 3.6.13: Inspecting the Searchsploit result" width="850"></p>
 
-**Action performed:**
+The Searchsploit output provides the exploit entry and its local path. I checked the entry before attempting to use the upload weakness. Checking the exploit entry before testing it helps establish that the identified weakness is relevant to the application being investigated. The local path also records where the reference was obtained.
 
-Scanning the Doomsday Server for open services.
+<p align="center"><strong>Figure 3.6.14: Preparing the PHP upload test</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-077.png" alt="Figure 3.6.14: Preparing the PHP upload test" width="850"></p>
 
-The investigation is identifying exposed network services. Nmap examines TCP ports on 192.168.56.105. The results identify services for further investigation. An open port means a service accepted a connection at scan time; it does not by itself establish a vulnerability.
+The terminal creates and reads a small PHP file disguised with an image-style extension. This is the test file used to check whether uploaded PHP content is executed. The small test file is used to determine whether the application accepts and executes server-side code. A minimal test is useful because it isolates the upload behaviour from other complications.
 
-Observation and significance: The Nmap output records service and port enumeration against 192.168.56.105. The results identify reachable services for further investigation. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.6.15: Reviewing the Koken API response</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-078.png" alt="Figure 3.6.15: Reviewing the Koken API response" width="850"></p>
 
-### Evidence 23
+The curl output shows the Koken API response and its JSON content. This helps identify available application data and the file paths used by Koken. The JSON response reveals application information in a structured format. This makes it easier to identify paths and values that can be used to verify where the uploaded content is stored.
 
-<div align="center">
+<p align="center"><strong>Figure 3.6.16: Executing the uploaded PHP test</strong></p>
 
-![Figure 1.23 — Performing an initial scan against the Control Server](VulnhubDoomsday-evidence/figure-23.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-079.png" alt="Figure 3.6.16: Executing the uploaded PHP test" width="850"></p>
 
-**Figure 1.23: Performing an initial scan against the Control Server**
+The request to the uploaded file returns the web-server user identity. This confirms that the uploaded PHP content is being executed by the server. The returned identity demonstrates that the uploaded file was processed by the server rather than merely stored as an image. This confirms the practical impact of the upload weakness within the lab.
 
-</div>
+<p align="center"><strong>Figure 3.6.17: Reading the Koken database configuration</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-080.png" alt="Figure 3.6.17: Reading the Koken database configuration" width="850"></p>
 
-Performing an initial scan against the Control Server.
+The command output displays the database configuration, including connection settings. This provides the information needed to inspect the application database. Configuration information is sensitive because it may allow access to the application’s data store. The result explains how the investigation progressed from file execution to database inspection.
 
-**Detailed explanation and observation:**
+<p align="center"><strong>Figure 3.6.18: Listing Koken database tables</strong></p>
 
-The investigation is identifying exposed network services. The first scan against 192.168.56.107 records the port-state results. Filtered or no-response states mean Nmap could not complete the expected probe, not necessarily that the machine is absent.
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-081.png" alt="Figure 3.6.18: Listing Koken database tables" width="850"></p>
 
-Observation and significance: The Nmap output records a scan of 192.168.56.107. The displayed result is used to assess whether the target exposes reachable TCP services. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+The database query output lists the Koken tables. I looked through the table names for content relevant to the flag and the application. Listing the tables establishes the structure of the database before attempting to identify the relevant records. This is a systematic way to avoid guessing where the flag might be stored.
 
----
+<p align="center"><strong>Figure 3.6.19: Recovering the database flag</strong></p>
 
-### Evidence 24
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-082.png" alt="Figure 3.6.19: Recovering the database flag" width="850"></p>
 
-<div align="center">
+The database query output displays the flag value. This confirms that the Koken database investigation produced the flag recorded for this stage. The database output confirms the flag value recorded in the report. It also shows that the application’s exposed configuration and database access had a direct impact on confidentiality.
 
-![Figure 1.24 — Checking selected ports on the Control Server](VulnhubDoomsday-evidence/figure-24.png)
+<p align="center"><strong>Figure 3.6.20: Launching Burp Suite</strong></p>
 
-**Figure 1.24: Checking selected ports on the Control Server**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-083.png" alt="Figure 3.6.20: Launching Burp Suite" width="850"></p>
 
-</div>
+The terminal shows Burp Suite starting. I used Burp to inspect and test the web login requests rather than relying only on browser behaviour. Burp Suite provides a way to observe and compare the actual HTTP requests. This is useful because a browser alone does not clearly show the submitted parameters or differences between responses.
 
-**Action performed:**
+<p align="center"><strong>Figure 3.6.21: Koken login page</strong></p>
 
-Checking selected ports on the Control Server.
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-084.png" alt="Figure 3.6.21: Koken login page" width="850"></p>
 
-**Detailed explanation and observation:**
+The browser shows the Koken login form. This is the authentication point used for the next part of the investigation. The login form identifies the authentication interface being tested. It provides the starting point for examining how the application processes credentials.
 
-The investigation is identifying exposed network services. The selected-port scan narrows testing to specific common services. This checks whether a service might be available on the Control Server without scanning every TCP port.
+<p align="center"><strong>Figure 3.6.22: Rechecking the login form</strong></p>
 
-Observation and significance: The scan lists selected ports on 192.168.56.107 and reports their observed states. This helps narrow the network-service investigation. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-085.png" alt="Figure 3.6.22: Rechecking the login form" width="850"></p>
 
----
+The login page is displayed again before testing the request. This confirms the form and target application are still available. Reopening the form confirms that the same application endpoint is still available before request testing. This avoids interpreting a connection or page-loading issue as an authentication result.
 
-### Evidence 25
+<p align="center"><strong>Figure 3.6.23: Burp login request</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-086.png" alt="Figure 3.6.23: Burp login request" width="850"></p>
 
-![Figure 1.25 — Expanding the Control Server port checks](VulnhubDoomsday-evidence/figure-25.jpg)
+Burp captures the Koken login request. This allows the submitted parameters and response to be examined directly. Capturing the request makes the login parameters visible and allows them to be tested consistently. This is important when comparing automated attempts with a manual verification.
 
-**Figure 1.25: Expanding the Control Server port checks**
+<p align="center"><strong>Figure 3.6.24: Inspecting login parameters</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-087.png" alt="Figure 3.6.24: Inspecting login parameters" width="850"></p>
 
-**Action performed:**
+The captured request is displayed with the login fields. I checked how the credentials are submitted before sending the request to Intruder. Understanding the request format is necessary before changing any values. The captured parameters show which fields are relevant to the authentication process.
 
-Expanding the Control Server port checks.
+<p align="center"><strong>Figure 3.6.25: Intruder password testing</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-088.png" alt="Figure 3.6.25: Intruder password testing" width="850"></p>
 
-The investigation is identifying exposed network services. The wider selection of common web and proxy ports broadens the service assessment. The observed states help determine whether another web interface or service is exposed.
+Burp Intruder displays a set of password attempts and their response codes. The response differences help identify a candidate that may have authenticated successfully. The automated results are compared using response characteristics rather than assuming every request succeeded. Differences in status or length can indicate which candidate deserves closer inspection.
 
-Observation and significance: The screenshot shows another Nmap scan using a wider selection of common web and service ports. The results provide additional evidence about filtered or unavailable services. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.6.26: Reviewing Intruder results</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-089.png" alt="Figure 3.6.26: Reviewing Intruder results" width="850"></p>
 
+The Intruder result list is inspected more closely. I compared response length and status to identify the most promising login attempt. A closer comparison helps separate promising responses from ordinary failures. This narrows the next manual test and reduces the chance of relying on a false positive.
 
-## Stage D — Web application and source inspection
+<p align="center"><strong>Figure 3.6.27: Testing the candidate in Repeater</strong></p>
 
-### Evidence 26
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-090.png" alt="Figure 3.6.27: Testing the candidate in Repeater" width="850"></p>
 
-<div align="center">
+The request is sent to Repeater for a manual check. This lets me verify the selected candidate independently of the automated Intruder results. Manual verification in Repeater is useful because automated response differences can be misleading. The selected request can be reviewed in detail before proceeding to the application content.
 
-![Figure 1.26 — Inspecting the Doomsday Server web page with curl](VulnhubDoomsday-evidence/figure-26.png)
+<p align="center"><strong>Figure 3.6.28: Opening the Koken library</strong></p>
 
-**Figure 1.26: Inspecting the Doomsday Server web page with curl**
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-091.png" alt="Figure 3.6.28: Opening the Koken library" width="850"></p>
 
-</div>
+The browser shows the Koken media library after the login investigation. Access to this page confirms that the application content is available for further inspection. Access to the library provides evidence that the application content can be inspected after the authentication stage. The next objective is to identify the specific media item containing the clue.
 
-**Action performed:**
+<p align="center"><strong>Figure 3.6.29: Inspecting the library content</strong></p>
 
-Inspecting the Doomsday Server web page with curl.
+<p align="center"><img src="VulnhubDoomsday-evidence/06-flag-5/evidence-092.png" alt="Figure 3.6.29: Inspecting the library content" width="850"></p>
 
-**Detailed explanation and observation:**
+The Koken library displays the available media items and folders. I used this view to identify the image files relevant to the next flag. The library view helps connect the application account to the available image files. This leads directly to selecting the image that is examined in the next section.
 
-The investigation is examining the target web application and the information returned to a client. Curl requests the web page directly and prints its HTTP response and page content. This confirms that the web server responds and allows inspection of HTML and CSS without relying only on the browser view.
+### 3.7 Flag 6 – Koken media and hidden image clue
 
-Observation and significance: The curl output displays the HTTP response and part of the page source returned by 192.168.56.105. This confirms that the web server responds and allows inspection of its content. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+**Recorded flag:** `c9db6b7cad326cab2bcf0d2a26f7832d`
 
----
+<p align="center"><strong>Figure 3.7.1: Reviewing the file request in Burp</strong></p>
 
-### Evidence 27
+<p align="center"><img src="VulnhubDoomsday-evidence/07-flag-6/evidence-093.png" alt="Figure 3.7.1: Reviewing the file request in Burp" width="850"></p>
 
-<div align="center">
+Burp displays the request and response for the selected Koken file. This helps connect the media library entry to the actual stored file path. Inspecting the file request helps establish the location of the media item. This is important because the file path can be used to retrieve the original image for offline analysis.
 
-![Figure 1.27 — Reviewing the returned web page source](VulnhubDoomsday-evidence/figure-27.jpg)
+<p align="center"><strong>Figure 3.7.2: Downloading knockknock2.jpg</strong></p>
 
-**Figure 1.27: Reviewing the returned web page source**
+<p align="center"><img src="VulnhubDoomsday-evidence/07-flag-6/evidence-094.png" alt="Figure 3.7.2: Downloading knockknock2.jpg" width="850"></p>
 
-</div>
+The wget command downloads the selected image from the target. The transfer output confirms the file was saved locally. Downloading the image allows the original file to be inspected rather than relying only on the browser display. This is necessary for metadata analysis.
 
-**Action performed:**
+<p align="center"><strong>Figure 3.7.3: Opening the image clue</strong></p>
 
-Reviewing the returned web page source.
+<p align="center"><img src="VulnhubDoomsday-evidence/07-flag-6/evidence-095.png" alt="Figure 3.7.3: Opening the image clue" width="850"></p>
 
-**Detailed explanation and observation:**
+The image displays a knock-knock joke with a KGB reference. I treated the image as a clue and checked its metadata for information that was not visible in the picture. The visible image provides a thematic clue, but it does not expose all the information stored in the file. This is why the investigation proceeds to metadata inspection.
 
-The investigation is examining the target web application and the information returned to a client. The returned source is examined beyond the initial response. Reviewing markup and styling can reveal page elements and linked resources that are not obvious from the rendered page.
+<p align="center"><strong>Figure 3.7.4: Confirming the downloaded image</strong></p>
 
-Observation and significance: The terminal shows additional HTML and CSS returned by the Doomsday Server. The source is examined to understand the page structure and visible countdown interface. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><img src="VulnhubDoomsday-evidence/07-flag-6/evidence-096.png" alt="Figure 3.7.4: Confirming the downloaded image" width="850"></p>
 
----
+The ls output confirms the image file exists locally. This verifies that the metadata tool will inspect the intended file. Checking the local file ensures that ExifTool is run against the intended image. It also confirms that the download completed successfully.
 
-### Evidence 28
+<p align="center"><strong>Figure 3.7.5: Extracting image metadata and Flag 7</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/07-flag-6/evidence-097.png" alt="Figure 3.7.5: Extracting image metadata and Flag 7" width="850"></p>
 
-![Figure 1.28 — Inspecting the countdown page implementation](VulnhubDoomsday-evidence/figure-28.png)
+The exiftool output displays metadata from the image, including the hidden flag and a clue about the next access stage. This shows why checking metadata is important even when the image itself looks ordinary. The metadata result demonstrates that hidden information can be stored outside the visible image content. The flag and access clue provide a direct connection to the next stage of the investigation.
 
-**Figure 1.28: Inspecting the countdown page implementation**
+### 3.8 Flag 7 – SSH key recovery and access
 
-</div>
+**Recorded flag:** `76a2ecd19b04acb89b7fe8c3d83296df`
 
-**Action performed:**
+<p align="center"><strong>Figure 3.8.1: Checking the next access clue</strong></p>
 
-Inspecting the countdown page implementation.
+<p align="center"><img src="VulnhubDoomsday-evidence/08-flag-7/evidence-098.png" alt="Figure 3.8.1: Checking the next access clue" width="850"></p>
 
-**Detailed explanation and observation:**
+The terminal uses the recovered clue to test the next access stage and checks the relevant network service. The result indicates that SSH is available for the next step. The access clue is used to identify the next relevant service rather than continuing to enumerate unrelated ports. This provides the basis for testing the recovered SSH key.
 
-The investigation is examining the target web application and the information returned to a client. The countdown-related source is reviewed to understand how the page presents the Doomsday status. The visible code and element names connect the displayed message with page resources.
+<p align="center"><strong>Figure 3.8.2: Identifying Michael’s private key</strong></p>
 
-Observation and significance: The displayed source includes page styling and countdown-related elements. This helps identify how the web page presents the Doomsday status. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><img src="VulnhubDoomsday-evidence/08-flag-7/evidence-099.png" alt="Figure 3.8.2: Identifying Michael’s private key" width="850"></p>
 
----
+The file command identifies the recovered Michael file as an RSA private key. The key header also shows that it is encrypted and requires a passphrase. Recognising the file as an encrypted private key changes the approach from ordinary file reading to key authentication and passphrase recovery. The encryption explains why the key cannot simply be used without additional information.
 
-### Evidence 29
+<p align="center"><strong>Figure 3.8.3: Setting private key permissions</strong></p>
 
-<div align="center">
+<p align="center"><img src="VulnhubDoomsday-evidence/08-flag-7/evidence-100.png" alt="Figure 3.8.3: Setting private key permissions" width="850"></p>
 
-![Figure 1.29 — Reviewing the page title and countdown script reference](VulnhubDoomsday-evidence/figure-29.jpg)
+The chmod command restricts access to Michael’s private key. SSH requires private keys to have suitably restrictive permissions before using them. Restricting the file permissions prevents SSH from rejecting the key for being accessible to other users. This is a preparation step, not evidence that the key has already authenticated successfully.
 
-**Figure 1.29: Reviewing the page title and countdown script reference**
+<p align="center"><strong>Figure 3.8.4: Converting the key for John</strong></p>
 
-</div>
+<p align="center"><img src="VulnhubDoomsday-evidence/08-flag-7/evidence-101.png" alt="Figure 3.8.4: Converting the key for John" width="850"></p>
 
-**Action performed:**
+The ssh2john command converts the encrypted key into a format John the Ripper can process. The output file contains the hash representation used for passphrase recovery. The conversion step does not decrypt the key itself. Instead, it produces a hash format that John can use to test possible passphrases.
 
-Reviewing the page title and countdown script reference.
+<p align="center"><strong>Figure 3.8.5: Cracking the private key passphrase</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/08-flag-7/evidence-102.png" alt="Figure 3.8.5: Cracking the private key passphrase" width="850"></p>
 
-The investigation is examining the target web application and the information returned to a client. The additional source output records the page title, script reference, and countdown element. The script reference identifies a resource involved in the page, but does not prove its internal behaviour.
+John the Ripper tests the converted key hash against the rockyou wordlist. The output reports a recovered passphrase, which can be used to unlock the SSH key. The successful result shows that the key passphrase could be recovered from the supplied wordlist. The next step is to verify that the recovered key and passphrase work against the target.
 
-Observation and significance: The source output shows the page title and a reference to a JavaScript countdown resource. This identifies another resource involved in the page behaviour. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.8.6: Showing the recovered passphrase and key</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/08-flag-7/evidence-103.png" alt="Figure 3.8.6: Showing the recovered passphrase and key" width="850"></p>
 
-### Evidence 30
+The John show output confirms that one password was recovered. The terminal then displays the public-key information associated with the private key, supporting the SSH authentication setup. Displaying the recovered result provides a separate confirmation of the passphrase recovery. The key information also helps verify that the correct key is being prepared for the SSH login.
 
-<div align="center">
+<p align="center"><strong>Figure 3.8.7: Logging in as Michael</strong></p>
 
-![Figure 1.30 — Extracting the countdown value from the response](VulnhubDoomsday-evidence/figure-30.jpg)
+<p align="center"><img src="VulnhubDoomsday-evidence/08-flag-7/evidence-104.png" alt="Figure 3.8.7: Logging in as Michael" width="850"></p>
 
-**Figure 1.30: Extracting the countdown value from the response**
+The SSH session opens as Michael using the recovered key and passphrase. The directory listing confirms that the session is on the target and provides the starting point for privilege escalation. The successful session demonstrates that the recovered key was valid for the account. Once inside, the investigation changes from remote enumeration to local privilege and file access checks.
 
-</div>
+### 3.9 Flag 8 – Final privilege escalation
 
-**Action performed:**
+**Recorded flag:** `ebadbecff2429a90287e1ed98960e3f6`
 
-Extracting the countdown value from the response.
+<p align="center"><strong>Figure 3.9.1: Checking Kali address and preparing defuse.sh</strong></p>
 
-**Detailed explanation and observation:**
+<p align="center"><img src="VulnhubDoomsday-evidence/09-flag-8-root/evidence-105.png" alt="Figure 3.9.1: Checking Kali address and preparing defuse.sh" width="850"></p>
 
-The investigation is examining the target web application and the information returned to a client. The command filters the response for a countdown-related field. This targeted inspection makes the value easier to read than reviewing the full source repeatedly.
+The ip -br addr output confirms the Kali address before preparing the defuse.sh script. This is important because the reverse shell must connect back to the correct attacker address. Confirming the address before the reverse connection reduces the chance of using an incorrect network interface. The script preparation is tied to the Kali host that will receive the connection.
 
-Observation and significance: The terminal command filters the web response for the countdown-related value. The displayed output records the value returned by the server. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+<p align="center"><strong>Figure 3.9.2: Uploading defuse.sh through FTP</strong></p>
 
----
+<p align="center"><img src="VulnhubDoomsday-evidence/09-flag-8-root/evidence-106.png" alt="Figure 3.9.2: Uploading defuse.sh through FTP" width="850"></p>
 
-### Evidence 31
+The FTP session logs in as Creed, uploads defuse.sh and applies executable permissions. The directory listing confirms the script is present on the target. The upload confirms that Creed’s FTP access can be used to place the script on the target. The permission change is important because the script must be executable when invoked later.
 
-<div align="center">
+<p align="center"><strong>Figure 3.9.3: Running the script with sudo</strong></p>
 
-![Figure 1.31 — Viewing the Doomsday page in a browser](VulnhubDoomsday-evidence/figure-31.png)
+<p align="center"><img src="VulnhubDoomsday-evidence/09-flag-8-root/evidence-107.png" alt="Figure 3.9.3: Running the script with sudo" width="850"></p>
 
-**Figure 1.31: Viewing the Doomsday page in a browser**
+The SSH session as Michael runs sudo /home/creed/defuse.sh. This uses the privilege escalation path documented in the source report and triggers the reverse connection. The command demonstrates that Michael can execute the script with elevated privileges. The resulting connection must still be checked on the listener to verify the effective access level.
 
-</div>
+<p align="center"><strong>Figure 3.9.4: Receiving root access and Flag 8</strong></p>
 
-**Action performed:**
+<p align="center"><img src="VulnhubDoomsday-evidence/09-flag-8-root/evidence-108.png" alt="Figure 3.9.4: Receiving root access and Flag 8" width="850"></p>
 
-Viewing the Doomsday page in a browser.
+The netcat listener receives the reverse connection. The session reads /root/flag.txt and displays the final flag, confirming that root-level access was achieved. The final result verifies the success of the privilege escalation, not just the execution of the script. Reading the protected root flag is the strongest evidence that the assessment reached its final objective.
 
-**Detailed explanation and observation:**
+## 4. Privilege escalation summary
 
-The investigation is examining the target web application and the information returned to a client. The page is opened in a browser to compare the rendered result with the source inspected in the terminal. The screenshot shows the status message presented to a normal visitor.
+The final privilege escalation stage was supported by the following commands and results recorded in the original report:
 
-Observation and significance: The browser displays the Doomsday page with the message that the Doomsday device is activated. This is the visible state presented by the target web application. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+```bash
+sudo -l
+ls -l /etc/vsftpd.conf
+```
 
----
+The FTP configuration was writable and `chmod_enable=NO` was changed to `chmod_enable=YES`. The `defuse.sh` script was uploaded through FTP as Creed and made executable:
 
-### Evidence 32
+```bash
+chmod 755 defuse.sh
+```
 
-<div align="center">
+A listener was started on Kali:
 
-![Figure 1.32 — Repeating the countdown-value check](VulnhubDoomsday-evidence/figure-32.jpg)
+```bash
+nc -lvnp 54321
+```
 
-**Figure 1.32: Repeating the countdown-value check**
+The script was then executed from Michael's SSH session:
 
-</div>
+```bash
+sudo /home/creed/defuse.sh
+```
 
-**Action performed:**
+Finally, the root flag was read:
 
-Repeating the countdown-value check.
+```bash
+cat /root/flag.txt
+```
 
-**Detailed explanation and observation:**
+The listener output and the contents of `/root/flag.txt` are shown in Figure 3.9.4.
 
-The investigation is examining the target web application and the information returned to a client. Repeated requests are used to observe the returned value over several checks. This can show whether the value changes between requests, based on the output captured.
+## 5. Flag summary
 
-Observation and significance: The loop runs repeated curl requests and extracts the value from the response. The output is used to observe whether the returned value changes between requests. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
+| Flag | Value |
+|---|---|
+| Flag 1 | `8CAF9C64F9D1181206FEC7F40A7524B3` |
+| Flag 2 | `0a9025f72493da059a26db3acb0e2c42` |
+| Flag 3 | `50f1ff7bc72bb24c0082be83a8b8c497` |
+| Flag 4 | `4955cbee5a6a5a48ce79624932bd1374` |
+| Flag 5 | `d2d1b5f66d0e00b35fe2bdee7ffcb398` |
+| Flag 6 | `c9db6b7cad326cab2bcf0d2a26f7832d` |
+| Flag 7 | `76a2ecd19b04acb89b7fe8c3d83296df` |
+| Flag 8 | `ebadbecff2429a90287e1ed98960e3f6` |
 
----
+## 6. Conclusion
 
+The Doomsday Device investigation demonstrated how a series of apparently small clues can be combined to achieve a much larger objective. The initial enumeration identified several exposed services, but open ports alone were not enough to recover the flags. Each service needed to be examined in context, and the information found in one part of the target often explained what to investigate next.
 
-## Stage E — Directory and resource enumeration
+The first stages showed the importance of inspecting content beyond what is visible in a browser. HTML comments, encoded messages and hidden directories revealed information that would have been missed by looking only at the homepage. Packet captures and document analysis then demonstrated that sensitive information can be recovered from stored or transferred files, even when it is not immediately readable. The archive and image investigations also showed that passwords, metadata and application files can contain clues that connect separate stages of an assessment.
 
-### Evidence 33
+The later stages highlighted the security impact of weak access controls. Recovered FTP credentials provided access to additional files, while the Koken application investigation demonstrated the consequences of unsafe file handling and exposed configuration information. The SSH key recovery provided a path to an authenticated user account, after which the sudo permission allowed the final privilege escalation. The root flag confirmed that the chain of findings resulted in full access to the target, rather than only a theoretical weakness.
 
-<div align="center">
+From a defensive perspective, the findings support several improvements: remove sensitive information from publicly accessible files and comments, protect stored credentials and private keys, restrict file upload behaviour, prevent unnecessary exposure of application configuration, and apply the principle of least privilege to FTP and sudo access. These recommendations are based on the types of weaknesses observed in the lab, not on an additional remediation test.
 
-![Figure 1.33 — Running Gobuster with a medium directory wordlist](VulnhubDoomsday-evidence/figure-33.png)
+Overall, the exercise reinforced the importance of systematic enumeration, careful evidence collection and verifying results at every stage. A failed request can be as useful as a successful one when it helps identify the correct service or path. Recording the screenshots and their explanations makes it possible to trace how the investigation progressed from the first network scan to the recovery of all eight flags and root access.
 
-**Figure 1.33: Running Gobuster with a medium directory wordlist**
 
-</div>
-
-**Action performed:**
-
-Running Gobuster with a medium directory wordlist.
-
-**Detailed explanation and observation:**
-
-The investigation is enumerating web directories and resources. Gobuster requests likely directory and file names from a wordlist. Discovered paths provide leads for manual inspection. Timeout messages show that some requests did not complete, so the scan is not necessarily exhaustive.
-
-Observation and significance: Gobuster begins directory enumeration against the Doomsday Server using a medium directory list. The results show discovered paths and also record timeout errors during the run. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 34
-
-<div align="center">
-
-![Figure 1.34 — Running Gobuster with the common wordlist](VulnhubDoomsday-evidence/figure-34.png)
-
-**Figure 1.34: Running Gobuster with the common wordlist**
-
-</div>
-
-**Action performed:**
-
-Running Gobuster with the common wordlist.
-
-**Detailed explanation and observation:**
-
-The investigation is enumerating web directories and resources. A second directory-enumeration run uses a common wordlist and records paths and HTTP status codes. Comparing it with the earlier scan helps identify repeat discoveries and additional paths.
-
-Observation and significance: The second Gobuster run uses the common directory wordlist and displays discovered paths such as login, resources, and other entries. This provides a more focused enumeration result. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 35
-
-<div align="center">
-
-![Figure 1.35 — Enumerating PHP-related paths](VulnhubDoomsday-evidence/figure-35.png)
-
-**Figure 1.35: Enumerating PHP-related paths**
-
-</div>
-
-**Action performed:**
-
-Enumerating PHP-related paths.
-
-**Detailed explanation and observation:**
-
-The investigation is enumerating web directories and resources. The scan tests PHP extensions, which is relevant because the target serves PHP pages. Discovered names can be checked individually to determine whether they are accessible files or directories.
-
-Observation and significance: Gobuster is run with PHP extensions enabled. The output records discovered PHP files and directories that may be relevant to the web application. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 36
-
-<div align="center">
-
-![Figure 1.36 — Listing available SecLists discovery wordlists](VulnhubDoomsday-evidence/figure-36.png)
-
-**Figure 1.36: Listing available SecLists discovery wordlists**
-
-</div>
-
-**Action performed:**
-
-Listing available SecLists discovery wordlists.
-
-**Detailed explanation and observation:**
-
-The investigation is enumerating web directories and resources. The available SecLists discovery wordlists are listed to show which wordlists are installed locally. This documents the resources available for directory enumeration.
-
-Observation and significance: The terminal lists wordlists available under the SecLists discovery directory. This supports the selection of wordlists for directory enumeration. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 37
-
-<div align="center">
-
-![Figure 1.37 — Reviewing additional available wordlists](VulnhubDoomsday-evidence/figure-37.jpg)
-
-**Figure 1.37: Reviewing additional available wordlists**
-
-</div>
-
-**Action performed:**
-
-Reviewing additional available wordlists.
-
-**Detailed explanation and observation:**
-
-The investigation is enumerating web directories and resources. The listing continues with additional wordlist names. This is supporting evidence about local testing resources, not evidence that the target contains those files.
-
-Observation and significance: The screenshot shows more wordlist filenames, including web-content and directory-enumeration lists. It documents the available choices rather than a new target response. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 38
-
-<div align="center">
-
-![Figure 1.38 — Inspecting the resources directory](VulnhubDoomsday-evidence/figure-38.png)
-
-**Figure 1.38: Inspecting the resources directory**
-
-</div>
-
-**Action performed:**
-
-Inspecting the resources directory.
-
-**Detailed explanation and observation:**
-
-The investigation is enumerating web directories and resources. The resources directory is requested directly. Its returned index exposes file and folder names that may help identify assets or application components.
-
-Observation and significance: The curl output displays an index of the server's resources directory. The listing exposes resource filenames and timestamps that can be investigated further. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 39
-
-<div align="center">
-
-![Figure 1.39 — Filtering resource links from the directory listing](VulnhubDoomsday-evidence/figure-39.png)
-
-**Figure 1.39: Filtering resource links from the directory listing**
-
-</div>
-
-**Action performed:**
-
-Filtering resource links from the directory listing.
-
-**Detailed explanation and observation:**
-
-The investigation is enumerating web directories and resources. The command extracts link references from the resources listing. Filtering the links makes filenames and paths easier to review than reading the complete HTML.
-
-Observation and significance: The command extracts link references from the resources page. The output helps identify filenames and paths referenced by the web server. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-
-## Stage F — Login page and service testing
-
-### Evidence 40
-
-<div align="center">
-
-
-![Figure 1.40 — Inspecting the login page response](VulnhubDoomsday-evidence/figure-40.png)
-
-**Figure 1.40: Inspecting the login page response**
-
-</div>
-
-**Action performed:**
-
-Inspecting the login page response.
-
-**Detailed explanation and observation:**
-
-The investigation is examining the login functionality and other discovered services. The login endpoint is requested with curl to inspect its HTTP response and form markup. This reveals the form structure and provides information about fields and the submission endpoint.
-
-Observation and significance: The curl output shows the HTTP response and HTML for the login page. The page source reveals the form structure and the fields expected by the application. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 41
-
-<div align="center">
-
-![Figure 1.41 — Reviewing the login form HTML](VulnhubDoomsday-evidence/figure-41.png)
-
-**Figure 1.41: Reviewing the login form HTML**
-
-</div>
-
-**Action performed:**
-
-Reviewing the login form HTML.
-
-**Detailed explanation and observation:**
-
-The investigation is examining the login functionality and other discovered services. The login page source is reviewed again so that the form fields and submission target can be read more clearly. Understanding the request structure is necessary before testing form handling.
-
-Observation and significance: The terminal displays the login page source, including the username and password form fields and the form submission target. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 42
-
-<div align="center">
-
-![Figure 1.42 — Checking the saved HTTP cookie](VulnhubDoomsday-evidence/figure-42.png)
-
-**Figure 1.42: Checking the saved HTTP cookie**
-
-</div>
-
-**Action performed:**
-
-Checking the saved HTTP cookie.
-
-**Detailed explanation and observation:**
-
-The investigation is examining the login functionality and other discovered services. The cookie file is displayed to review the session cookie returned by the server. A session cookie is part of normal web-session handling; its presence alone does not indicate authentication bypass.
-
-Observation and significance: The cookies.txt file displays a PHP session cookie associated with the Doomsday Server. This records the session information returned during web requests. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 43
-
-<div align="center">
-
-![Figure 1.43 — Connecting to the POP3 service](VulnhubDoomsday-evidence/figure-43.png)
-
-**Figure 1.43: Connecting to the POP3 service**
-
-</div>
-
-**Action performed:**
-
-Connecting to the POP3 service.
-
-**Detailed explanation and observation:**
-
-The investigation is examining the login functionality and other discovered services. Netcat connects to TCP port 110 and interacts with the POP3 command interface. The greeting and command responses document service behaviour. The authentication failure is recorded as a failed login attempt, not successful access.
-
-Observation and significance: Netcat connects to port 110 and displays the POP3 server greeting and command responses. The interaction records the service behaviour during enumeration. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 44
-
-<div align="center">
-
-![Figure 1.44 — Connecting to the service on port 30109](VulnhubDoomsday-evidence/figure-44.png)
-
-**Figure 1.44: Connecting to the service on port 30109**
-
-</div>
-
-**Action performed:**
-
-Connecting to the service on port 30109.
-
-**Detailed explanation and observation:**
-
-The investigation is examining the login functionality and other discovered services. A direct connection is made to TCP port 30109 to read its banner. The text 'Verison Out Of Date' is the visible response. It suggests a version-related message, but does not establish that the service can be updated or exploited.
-
-Observation and significance: Netcat connects to TCP port 30109 and returns the message 'Verison Out Of Date'. This records the banner presented by the service. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 45
-
-<div align="center">
-
-![Figure 1.45 — Inspecting the port 30109 response in hexadecimal](VulnhubDoomsday-evidence/figure-45.png)
-
-**Figure 1.45: Inspecting the port 30109 response in hexadecimal**
-
-</div>
-
-**Action performed:**
-
-Inspecting the port 30109 response in hexadecimal.
-
-**Detailed explanation and observation:**
-
-The investigation is examining the login functionality and other discovered services. The response is piped through a hexadecimal viewer to inspect raw bytes. This helps confirm the exact text and any bytes that may not display as ordinary characters.
-
-Observation and significance: The response is examined with xxd so that the raw bytes and readable text can be viewed. This helps verify the exact banner returned by the service. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 46
-
-<div align="center">
-
-![Figure 1.46 — Repeating the raw service-response inspection](VulnhubDoomsday-evidence/figure-46.png)
-
-**Figure 1.46: Repeating the raw service-response inspection**
-
-</div>
-
-**Action performed:**
-
-Repeating the raw service-response inspection.
-
-**Detailed explanation and observation:**
-
-The investigation is examining the login functionality and other discovered services. The raw response inspection is repeated as supporting evidence. Comparing byte-level output with the readable banner helps verify the service response.
-
-Observation and significance: The terminal records another inspection of the service response. This preserves the observed output for comparison with the earlier connection. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-
-## Stage G — SQL injection checks and flag-page response
-
-### Evidence 47
-
-<div align="center">
-
-![Figure 1.47 — Testing the login form with sqlmap](VulnhubDoomsday-evidence/figure-47.png)
-
-**Figure 1.47: Testing the login form with sqlmap**
-
-</div>
-
-**Action performed:**
-
-Testing the login form with sqlmap.
-
-**Detailed explanation and observation:**
-
-The investigation is checking application security behaviour and recording the flag-page result. Sqlmap is run against the login endpoint with username and password POST parameters. It sends test requests to assess whether the parameters may be injectable; the output must be interpreted according to its warnings and findings.
-
-Observation and significance: Sqlmap is run against the login endpoint with POST parameters. The output shows the initial tests performed to check whether the parameters may be injectable. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 48
-
-<div align="center">
-
-![Figure 1.48 — Reviewing the sqlmap test result](VulnhubDoomsday-evidence/figure-48.png)
-
-**Figure 1.48: Reviewing the sqlmap test result**
-
-</div>
-
-**Action performed:**
-
-Reviewing the sqlmap test result.
-
-**Detailed explanation and observation:**
-
-The investigation is checking application security behaviour and recording the flag-page result. The remaining sqlmap output is reviewed for its conclusion. The warnings indicate that the tested parameters were not confirmed as injectable in this run. This is a negative result worth recording.
-
-Observation and significance: The remaining sqlmap output records warnings and the conclusion of the test. The screenshot is evidence of the test performed, not proof that SQL injection was successful. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 49
-
-<div align="center">
-
-![Figure 1.49 — Requesting the CTF flag page](VulnhubDoomsday-evidence/figure-49.png)
-
-**Figure 1.49: Requesting the CTF flag page**
-
-</div>
-
-**Action performed:**
-
-Requesting the CTF flag page.
-
-**Detailed explanation and observation:**
-
-The investigation is checking application security behaviour and recording the flag-page result. The flag page is requested directly with curl. The server returns a message that the CTF has failed because the Doomsday Device has gone off. No flag is returned in this attempt.
-
-Observation and significance: The curl request to /flag.php returns the message that the CTF has failed because the Doomsday Device has gone off. This records the observed flag-page response. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 50
-
-<div align="center">
-
-![Figure 1.50 — Displaying the flag-page response with control characters](VulnhubDoomsday-evidence/figure-50.png)
-
-**Figure 1.50: Displaying the flag-page response with control characters**
-
-</div>
-
-**Action performed:**
-
-Displaying the flag-page response with control characters.
-
-**Detailed explanation and observation:**
-
-The investigation is checking application security behaviour and recording the flag-page result. The response is displayed with visible line-ending characters. This does not change the server result; it makes whitespace and line endings easier to inspect.
-
-Observation and significance: The response is displayed with cat -A. The output confirms the same failure message and makes line-ending characters visible. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-
-## Stage H — Packet capture and VirtualBox network verification
-
-### Evidence 51
-
-<div align="center">
-
-![Figure 1.51 — Capturing ARP traffic for the Control Server](VulnhubDoomsday-evidence/figure-51.jpg)
-
-**Figure 1.51: Capturing ARP traffic for the Control Server**
-
-</div>
-
-**Action performed:**
-
-Capturing ARP traffic for the Control Server.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. Tcpdump listens on eth1 with an ARP filter involving the Control Server address. Capturing ARP traffic helps observe local address resolution and which MAC address responds.
-
-Observation and significance: Tcpdump listens on eth1 for ARP traffic involving 192.168.56.107. The capture records local network address-resolution activity. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 52
-
-<div align="center">
-
-![Figure 1.52 — Repeating the ARP reachability test](VulnhubDoomsday-evidence/figure-52.jpg)
-
-**Figure 1.52: Repeating the ARP reachability test**
-
-</div>
-
-**Action performed:**
-
-Repeating the ARP reachability test.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. Arping is run again against 192.168.56.107. This provides another local-link reachability observation that can be compared with the earlier ping result.
-
-Observation and significance: Arping sends requests to 192.168.56.107 and receives replies. This provides a second record of local-link reachability. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 53
-
-<div align="center">
-
-![Figure 1.53 — Checking the saved packet-capture files](VulnhubDoomsday-evidence/figure-53.jpg)
-
-**Figure 1.53: Checking the saved packet-capture files**
-
-</div>
-
-**Action performed:**
-
-Checking the saved packet-capture files.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. The directory listing shows saved packet-capture files and their sizes. This verifies that capture output was written to disk and identifies files available for later analysis.
-
-Observation and significance: The ls output lists packet-capture files and their sizes. This confirms that capture files were saved in the working directory. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 54
-
-<div align="center">
-
-![Figure 1.54 — Listing registered VirtualBox virtual machines](VulnhubDoomsday-evidence/figure-54.jpg)
-
-**Figure 1.54: Listing registered VirtualBox virtual machines**
-
-</div>
-
-**Action performed:**
-
-Listing registered VirtualBox virtual machines.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. VBoxManage lists the virtual machines registered with VirtualBox. The output confirms the names of the imported Doomsday appliances alongside other registered machines.
-
-Observation and significance: VBoxManage list vms displays the registered virtual machines, including the Doomsday appliances. This checks the VM names and registration state. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 55
-
-<div align="center">
-
-![Figure 1.55 — Listing currently running VirtualBox machines](VulnhubDoomsday-evidence/figure-55.jpg)
-
-**Figure 1.55: Listing currently running VirtualBox machines**
-
-</div>
-
-**Action performed:**
-
-Listing currently running VirtualBox machines.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. The running-VM list is checked separately from the full VM list. A VM can be registered but powered off; this command identifies machines currently active.
-
-Observation and significance: VBoxManage list runningvms shows which virtual machines are currently running. This helps verify the lab's runtime state. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 56
-
-<div align="center">
-
-![Figure 1.56 — Checking the Doomsday Server VM network configuration](VulnhubDoomsday-evidence/figure-56.jpg)
-
-**Figure 1.56: Checking the Doomsday Server VM network configuration**
-
-</div>
-
-**Action performed:**
-
-Checking the Doomsday Server VM network configuration.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. The Doomsday Server's VM information is filtered to inspect its network adapter settings. This helps verify that the appliance is attached to the intended virtual network.
-
-Observation and significance: The VBoxManage showvminfo output is filtered for network-adapter details. It is used to inspect the Doomsday Server's adapter configuration. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 57
-
-<div align="center">
-  
-![Figure 1.57 — Checking the Control Server VM network configuration](VulnhubDoomsday-evidence/figure-57.jpg)
-
-**Figure 1.57: Checking the Control Server VM network configuration**
-
-</div>
-
-**Action performed:**
-
-Checking the Control Server VM network configuration.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. The same network-adapter inspection is performed for the Control Server. Comparing both configurations helps determine whether the appliances are attached consistently.
-
-Observation and significance: The command checks the Control Server's network-adapter details. This allows the two appliance configurations to be compared. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 58
-
-<div align="center">
-
-![Figure 1.58 — Listing VirtualBox host-only interfaces](VulnhubDoomsday-evidence/figure-58.png)
-
-**Figure 1.58: Listing VirtualBox host-only interfaces**
-
-</div>
-
-**Action performed:**
-
-Listing VirtualBox host-only interfaces.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. The host-only interface listing provides details about the host-side virtual network adapter. It helps verify the network name and IP configuration used by the lab.
-
-Observation and significance: VBoxManage list hostonlyifs displays the host-only network interfaces and their configuration, including the network address information. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 59
-
-<div align="center">
-
-![Figure 1.59 — Reviewing the VirtualBox DHCP server configuration](VulnhubDoomsday-evidence/figure-59.png)
-
-**Figure 1.59: Reviewing the VirtualBox DHCP server configuration**
-
-</div>
-
-**Action performed:**
-
-Reviewing the VirtualBox DHCP server configuration.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. The DHCP server information is reviewed to understand the address pool and host-only network settings. This can help explain how virtual machines obtain their IP addresses.
-
-Observation and significance: The DHCP server listing shows the host-only network's DHCP configuration and address range. This helps verify how addresses are assigned on the lab network. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 60
-
-<div align="center">
-
-![Figure 1.60 — Reviewing the host-only network adapter details](VulnhubDoomsday-evidence/figure-60.jpg)
-
-**Figure 1.60: Reviewing the host-only network adapter details**
-
-</div>
-
-**Action performed:**
-
-Reviewing the host-only network adapter details.
-
-**Detailed explanation and observation:**
-
-The practical work is validating the network setup and collecting traffic. Further VirtualBox output records host-only network and DHCP configuration details. These details help troubleshoot address assignment and distinguish the relevant virtual network adapters.
-
-Observation and significance: The screenshot continues the VirtualBox host-only interface inspection and records the adapter configuration used by the lab machines. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-
-## Stage I — Reviewing captured traffic and final observations
-
-### Evidence 61
-
-<div align="center">
-
-![Figure 1.61 — Checking the DHCP server and assigned address information](VulnhubDoomsday-evidence/figure-61.png)
-
-**Figure 1.61: Checking the DHCP server and assigned address information**
-
-</div>
-
-**Action performed:**
-
-Checking the DHCP server and assigned address information.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. Tcpdump displays packet-level details involving the lab hosts. The output provides evidence of communication observed on eth1, including protocol and endpoint information.
-
-Observation and significance: The output shows further DHCP configuration details for the host-only network, including the configured network and individual address information. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 62
-
-<div align="center">
-
-![Figure 1.62 — Inspecting captured traffic between Kali and the target](VulnhubDoomsday-evidence/figure-62.png)
-
-**Figure 1.62: Inspecting captured traffic between Kali and the target**
-
-</div>
-
-**Action performed:**
-
-Inspecting captured traffic between Kali and the target.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. The capture output is reviewed further to follow the exchange between Kali and the target. It helps correlate the earlier curl request with traffic observed on the interface.
-
-Observation and significance: Tcpdump displays packet details involving the lab machines. The output includes traffic associated with HTTP requests and responses and supports analysis of the observed communication. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 63
-
-<div align="center">
-
-![Figure 1.63 — Continuing the packet-capture inspection](VulnhubDoomsday-evidence/figure-63.png)
-
-**Figure 1.63: Continuing the packet-capture inspection**
-
-</div>
-
-**Action performed:**
-
-Continuing the packet-capture inspection.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. The flag endpoint is requested again and its HTTP response is recorded. The repeated failure message shows that the result remained unsuccessful during this later check.
-
-Observation and significance: The terminal shows further captured packets and their protocol details. This evidence continues the examination of traffic exchanged with the Doomsday Server. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 64
-
-<div align="center">
-
-![Figure 1.64 — Checking the final flag-page HTTP response](VulnhubDoomsday-evidence/figure-64.png)
-
-**Figure 1.64: Checking the final flag-page HTTP response**
-
-</div>
-
-**Action performed:**
-
-Checking the final flag-page HTTP response.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. The screenshot returns to the page source and shows countdown-page implementation details. This provides another record of the content served during the later investigation.
-
-Observation and significance: The curl output shows the HTTP response from /flag.php and the failure message returned by the application. This confirms the page's response at this stage of testing. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 65
-
-<div align="center">
-
-![Figure 1.65 — Reviewing the Doomsday page source from the capture investigation](VulnhubDoomsday-evidence/figure-65.png)
-
-**Figure 1.65: Reviewing the Doomsday page source from the capture investigation**
-
-</div>
-
-**Action performed:**
-
-Reviewing the Doomsday page source from the capture investigation.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. The source output is inspected further, including countdown markup and resource references. It preserves the page structure for comparison with the browser display.
-
-Observation and significance: The screenshot shows further page-source output, including the countdown-related markup and script reference. It supports the analysis of the web page's behaviour. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 66
-
-<div align="center">
-
-![Figure 1.66 — Inspecting the captured countdown-page content](VulnhubDoomsday-evidence/figure-66.png)
-
-**Figure 1.66: Inspecting the captured countdown-page content**
-
-</div>
-
-**Action performed:**
-
-Inspecting the captured countdown-page content.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. Arping is used once more to test the Control Server's local-link response. This repeat check determines whether an ARP response can still be observed later in the practical.
-
-Observation and significance: The terminal output displays additional HTML and JavaScript-related content from the target page. This records the content inspected during the packet and web investigation. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 67
-
-<div align="center">
-
-![Figure 1.67 — Checking ARP replies from the Control Server again](VulnhubDoomsday-evidence/figure-67.png)
-
-**Figure 1.67: Checking ARP replies from the Control Server again**
-
-</div>
-
-**Action performed:**
-
-Checking ARP replies from the Control Server again.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. The flag endpoint is checked again. The same failure message is retained as the actual response; it must not be described as a successful flag capture.
-
-Observation and significance: The arping output shows another successful local-link response from 192.168.56.107. It provides a final connectivity check in this sequence. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 68
-
-<div align="center">
-
-![Figure 1.68 — Confirming the flag-page failure response again](VulnhubDoomsday-evidence/figure-68.png)
-
-**Figure 1.68: Confirming the flag-page failure response again**
-
-</div>
-
-**Action performed:**
-
-Confirming the flag-page failure response again.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. Tcpdump filters ARP traffic involving both 192.168.56.105 and 192.168.56.107. Monitoring both addresses makes it possible to observe address-resolution activity for the two target machines together.
-
-Observation and significance: The curl request again returns the message that the Doomsday Device has gone off. This is retained as a repeated observation, not presented as a successful flag retrieval. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 69
-
-<div align="center">
-
-![Figure 1.69 — Capturing ARP traffic involving both target addresses](VulnhubDoomsday-evidence/figure-69.png)
-
-**Figure 1.69: Capturing ARP traffic involving both target addresses**
-
-</div>
-
-**Action performed:**
-
-Capturing ARP traffic involving both target addresses.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. The verbose curl request connects to port 30109 and displays the service response. The version message and invalid response-header warning indicate that the response is not a normal valid HTTP response. This is protocol-identification evidence, not proof of a vulnerability.
-
-Observation and significance: Tcpdump listens for ARP traffic involving 192.168.56.105 and 192.168.56.107. The output records address-resolution requests and replies on the lab interface. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-### Evidence 70
-
-<div align="center">
-
-![Figure 1.70 — Testing the version response on port 30109 with verbose curl](VulnhubDoomsday-evidence/figure-70.png)
-
-**Figure 1.70: Testing the version response on port 30109 with verbose curl**
-
-</div>
-
-**Action performed:**
-
-Testing the version response on port 30109 with verbose curl.
-
-**Detailed explanation and observation:**
-
-The investigation is reviewing captured communication and confirming later responses. The final screenshot records the verbose connection test to port 30109 and its returned message. It closes this evidence sequence by preserving the behaviour observed during the final check.
-
-Observation and significance: The verbose curl output shows the connection attempt and the service's response, including 'Verison Out Of Date' and an invalid response-header message. This records the exact behaviour observed when probing the service. This is recorded as the result visible in the evidence. It is important to distinguish an observation from a conclusion: for example, a responding host does not automatically mean that a particular service is vulnerable, and a service banner does not prove that an exploit is available. The next evidence item continues the practical investigation in the order shown in the supplied document.
-
----
-
-## 4. Conclusion
-
-The evidence records the setup of the Doomsday CTF virtual machines, network checks, service and directory enumeration, inspection of the web application, testing of the login and exposed services, and packet-capture analysis. The web server responded during the investigation, while the flag page returned a failure message stating that the Doomsday Device had gone off. The screenshots therefore document the investigation and its observed results; they do not demonstrate successful completion of the CTF.
 
 
